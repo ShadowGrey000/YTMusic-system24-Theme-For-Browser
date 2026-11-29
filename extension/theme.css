@@ -16,6 +16,9 @@ html[data-m24] {
   scrollbar-color: var(--m24-line) var(--m24-bg);
 }
 html[data-m24][data-m24-accent="cyan"] { --m24-accent: #79c7d6; --m24-accent-bg: #203338; }
+html[data-m24][data-m24-accent="green"] { --m24-accent: #50c878; --m24-accent-bg: #183123; }
+html[data-m24][data-m24-accent="purple"] { --m24-accent: #b388ff; --m24-accent-bg: #281f38; }
+html[data-m24][data-m24-accent="amber"] { --m24-accent: #ffab40; --m24-accent-bg: #362614; }
 html[data-m24] body,
 html[data-m24] ytmusic-app {
   background: var(--m24-bg) !important;
@@ -61,7 +64,7 @@ html[data-m24] ytmusic-app {
 html[data-m24] :where(yt-formatted-string, yt-attributed-string, .yt-core-attributed-string, .yt-spec-button-shape-next__button-text-content, input, select, textarea) {
   color: var(--m24-text) !important;
 }
-html[data-m24] body * { border-radius: 0 !important; }
+html[data-m24] body * { border-radius: var(--m24-radius, 0px) !important; }
 html[data-m24] :is(yt-formatted-string, input, textarea, button, h1, h2, h3, tp-yt-paper-tab, .yt-core-attributed-string, .yt-spec-button-shape-next__button-text-content) {
   font-family: var(--m24-font) !important;
 }
@@ -135,7 +138,7 @@ html[data-m24] ytmusic-carousel-shelf-renderer ytmusic-carousel #items {
 }
 html[data-m24] ytmusic-carousel-shelf-renderer ytmusic-carousel { scrollbar-width: thin; }
 html[data-m24] :is(ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, ytmusic-grid-renderer) { padding: 16px; margin-block: 16px; }
-html[data-m24] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer):hover { border-color: #5a3939; }
+html[data-m24] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer):hover { border-color: color-mix(in srgb, var(--m24-accent) 45%, #323232); }
 /* Library uses the browse content wrapper, unlike the home-page carousels. */
 html[data-m24][data-m24-view="library"] ytmusic-browse-response {
   --ytmusic-content-width: min(var(--m24-content-width, 1600px), calc(100vw - 320px)) !important;
@@ -185,23 +188,23 @@ html[data-m24] ytmusic-carousel-shelf-basic-header-renderer #details {
 html[data-m24] ytmusic-carousel-shelf-basic-header-renderer #details > :is(ytmusic-button-renderer, yt-button-renderer, yt-button-shape, button) { margin-inline-start: auto; flex-shrink: 0; }
 html[data-m24] ytmusic-carousel-shelf-renderer #header-group > :is(#previous-items-button, #next-items-button) { flex: 0 0 auto; }
 html[data-m24] ytmusic-carousel-shelf-basic-header-renderer .title {
-  font-size: 24px !important;
+  font-size: var(--m24-heading-size, 18px) !important;
   line-height: 1.3 !important;
   font-weight: 500 !important;
 }
 html[data-m24] :is(ytmusic-carousel-shelf-basic-header-renderer, ytmusic-detail-header-renderer, ytmusic-responsive-header-renderer) .title { color: var(--m24-text) !important; }
 html[data-m24] ytmusic-carousel-shelf-basic-header-renderer .title::before { content: "// "; color: var(--m24-accent); }
 /* Frame legends use the real heading so links and accessibility are retained. */
-html[data-m24] ytmusic-carousel-shelf-renderer {
+html[data-m24][data-m24-legends] ytmusic-carousel-shelf-renderer {
   position: relative !important;
   overflow: visible !important;
   margin-top: 16px !important;
 }
-html[data-m24] ytmusic-carousel-shelf-renderer :is(.ytmusic-shelf, #header-group, ytmusic-carousel-shelf-basic-header-renderer, ytmusic-carousel-shelf-basic-header-renderer #content-group, ytmusic-carousel-shelf-basic-header-renderer #details) {
+html[data-m24][data-m24-legends] ytmusic-carousel-shelf-renderer :is(.ytmusic-shelf, #header-group, ytmusic-carousel-shelf-basic-header-renderer, ytmusic-carousel-shelf-basic-header-renderer #content-group, ytmusic-carousel-shelf-basic-header-renderer #details) {
   position: static !important;
   overflow: visible !important;
 }
-html[data-m24] ytmusic-carousel-shelf-renderer ytmusic-carousel-shelf-basic-header-renderer .title {
+html[data-m24][data-m24-legends] ytmusic-carousel-shelf-renderer ytmusic-carousel-shelf-basic-header-renderer .title {
   position: absolute !important;
   top: 0 !important;
   inset-inline-start: 16px !important;
@@ -211,11 +214,11 @@ html[data-m24] ytmusic-carousel-shelf-renderer ytmusic-carousel-shelf-basic-head
   margin: 0 !important;
   padding: 0 8px !important;
   background: var(--m24-panel) !important;
-  font-size: 18px !important;
+  font-size: var(--m24-heading-size, 18px) !important;
   line-height: 1.3 !important;
   z-index: 1;
 }
-html[data-m24] ytmusic-carousel-shelf-renderer ytmusic-carousel-shelf-basic-header-renderer .title::before { content: none; }
+html[data-m24][data-m24-legends] ytmusic-carousel-shelf-renderer ytmusic-carousel-shelf-basic-header-renderer .title::before { content: none; }
 html[data-m24] ytmusic-carousel-shelf-renderer:hover ytmusic-carousel-shelf-basic-header-renderer .title { color: var(--m24-accent) !important; }
 /* All three actions share a centerline and button height. The header occupies
    the first column (with More at its end), followed by previous and next. */
@@ -227,7 +230,8 @@ html[data-m24] ytmusic-carousel-shelf-basic-header-renderer :is(#content-group, 
 html[data-m24] ytmusic-carousel-shelf-basic-header-renderer #details { min-height: 36px; }
 html[data-m24] ytmusic-carousel-shelf-renderer :is(#previous-items-button, #next-items-button) { display: flex !important; align-items: center; justify-content: center; align-self: center; margin-block: 0 !important; }
 html[data-m24] ytmusic-carousel-shelf-renderer #header-group :is(button, .yt-spec-button-shape-next) { min-height: 36px !important; box-sizing: border-box; margin-block: 0 !important; }
-html[data-m24] ytmusic-two-row-item-renderer :is(.title, .subtitle) { font-size: 13px !important; }
+html[data-m24] :is(ytmusic-two-row-item-renderer, ytmusic-responsive-list-item-renderer, ytmusic-player-queue-item-renderer) :is(.title, .song-title, #song-title) { font-size: var(--m24-font-size, 13px) !important; }
+html[data-m24] ytmusic-two-row-item-renderer .subtitle { font-size: calc(var(--m24-font-size, 13px) - 1px) !important; }
 html[data-m24] ytmusic-thumbnail-renderer { outline: 1px solid var(--m24-line); outline-offset: -1px; }
 html[data-m24] ytmusic-two-row-item-renderer:hover ytmusic-thumbnail-renderer { outline-color: var(--m24-accent); }
 /* Mark the song or album whose thumbnail play state is active. The same
@@ -236,14 +240,14 @@ html[data-m24] ytmusic-two-row-item-renderer:is([play-button-state="playing"], [
 html[data-m24] ytmusic-two-row-item-renderer:has(ytmusic-play-button-renderer[play-button-state="playing"]),
 html[data-m24] ytmusic-two-row-item-renderer:has(ytmusic-item-thumbnail-overlay-renderer[play-button-state="playing"]),
 html[data-m24] ytmusic-responsive-list-item-renderer:is([play-button-state="playing"], [data-playing], [is-playing], [playing], [aria-current="true"], [selected]) {
-  background: #211414 !important;
-  border: 1px solid #ff4545 !important;
-  box-shadow: inset 3px 0 #ff4545 !important;
-  color: #ff4545 !important;
+  background: color-mix(in srgb, var(--m24-accent-bg) 75%, var(--m24-panel)) !important;
+  border: 1px solid var(--m24-accent) !important;
+  box-shadow: inset 3px 0 var(--m24-accent) !important;
+  color: var(--m24-accent) !important;
 }
 html[data-m24] ytmusic-two-row-item-renderer:is([play-button-state="playing"], [data-playing], [is-playing], [playing], [aria-current="true"], [selected]) :is(.title, .subtitle, yt-formatted-string),
 html[data-m24] ytmusic-two-row-item-renderer:has(:is(ytmusic-play-button-renderer, ytmusic-item-thumbnail-overlay-renderer)[play-button-state="playing"]) :is(.title, .subtitle, yt-formatted-string),
-html[data-m24] ytmusic-responsive-list-item-renderer:is([play-button-state="playing"], [data-playing], [is-playing], [playing], [aria-current="true"], [selected]) :is(.title, .subtitle, yt-formatted-string) { color: #ff4545 !important; }
+html[data-m24] ytmusic-responsive-list-item-renderer:is([play-button-state="playing"], [data-playing], [is-playing], [playing], [aria-current="true"], [selected]) :is(.title, .subtitle, yt-formatted-string) { color: var(--m24-accent) !important; }
 html[data-m24] ytmusic-responsive-list-item-renderer { border-bottom: 1px solid #303030; }
 html[data-m24] ytmusic-responsive-list-item-renderer:hover { background: var(--m24-hover) !important; }
 html[data-m24] ytmusic-responsive-list-item-renderer[play-button-state="playing"] { background: var(--m24-accent-bg) !important; }
@@ -345,37 +349,37 @@ html[data-m24] ytmusic-player-page #side-panel ytmusic-player-queue-item-rendere
 }
 /* The selected queue entry remains the current track when playback pauses. */
 html[data-m24] ytmusic-player-page #side-panel ytmusic-player-queue-item-renderer:is([selected], [playing], [play-button-state="playing"]) {
-  background: #351c1c !important;
-  box-shadow: inset 3px 0 #ff4545 !important;
-  border-bottom-color: #a43737 !important;
+  background: var(--m24-accent-bg) !important;
+  box-shadow: inset 3px 0 var(--m24-accent) !important;
+  border-bottom-color: color-mix(in srgb, var(--m24-accent) 65%, #323232) !important;
 }
 html[data-m24] ytmusic-player-page #side-panel ytmusic-player-queue-item-renderer:is([selected], [playing], [play-button-state="playing"]) :is(.song-title, #song-title, .title) {
-  color: #ff4545 !important;
+  color: var(--m24-accent) !important;
 }
 html[data-m24] ytmusic-player-page #side-panel :is(ytmusic-queue-header-renderer, .autoplay) { padding: 10px; box-sizing: border-box; }
 html[data-m24] ytmusic-player-page #side-panel :is(ytmusic-queue-header-renderer, .autoplay) { border-bottom: 1px solid #444; }
 /* Native selected chips and Save labels explicitly paint black on their
    inner text nodes, so setting color only on the outer button is insufficient. */
 html[data-m24] ytmusic-player-page #side-panel :is(button, tp-yt-paper-button, ytmusic-button-renderer, yt-button-renderer, yt-button-shape, .yt-spec-button-shape-next) {
-  color: #ff4545 !important;
-  --yt-spec-text-primary: #ff4545 !important;
-  --yt-spec-call-to-action: #ff4545 !important;
-  --yt-button-color: #ff4545 !important;
+  color: var(--m24-accent) !important;
+  --yt-spec-text-primary: var(--m24-accent) !important;
+  --yt-spec-call-to-action: var(--m24-accent) !important;
+  --yt-button-color: var(--m24-accent) !important;
 }
 html[data-m24] ytmusic-player-page #side-panel :is(button, tp-yt-paper-button, ytmusic-button-renderer, yt-button-renderer, yt-button-shape, .yt-spec-button-shape-next) :is(yt-formatted-string, yt-icon, .yt-core-attributed-string, .yt-spec-button-shape-next__button-text-content, span) {
-  color: #ff4545 !important;
+  color: var(--m24-accent) !important;
 }
 html[data-m24] ytmusic-player-page #side-panel ytmusic-chip-cloud-chip-renderer :is(a, .text, yt-formatted-string) { color: #cecece !important; }
 /* The selected state can live on either the host or the inner tab anchor. */
 html[data-m24] ytmusic-chip-cloud-chip-renderer:is(:hover, :focus-within, :active, [selected], [aria-selected="true"]),
 html[data-m24] ytmusic-chip-cloud-chip-renderer:has(a[aria-selected="true"]) {
-  color: #ff4545 !important;
-  border-color: #ff4545 !important;
+  color: var(--m24-accent) !important;
+  border-color: var(--m24-accent) !important;
 }
 html[data-m24] ytmusic-chip-cloud-chip-renderer:is(:hover, :focus-within, :active, [selected], [aria-selected="true"]) :is(a, .text, yt-formatted-string),
 html[data-m24] ytmusic-chip-cloud-chip-renderer:has(a[aria-selected="true"]) :is(a, .text, yt-formatted-string),
 html[data-m24] ytmusic-player-page #side-panel ytmusic-chip-cloud-chip-renderer:is(:hover, :focus-within, :active, [selected], [aria-selected="true"]) :is(a, .text, yt-formatted-string),
-html[data-m24] ytmusic-player-page #side-panel ytmusic-chip-cloud-chip-renderer:has(a[aria-selected="true"]) :is(a, .text, yt-formatted-string) { color: #ff4545 !important; }
+html[data-m24] ytmusic-player-page #side-panel ytmusic-chip-cloud-chip-renderer:has(a[aria-selected="true"]) :is(a, .text, yt-formatted-string) { color: var(--m24-accent) !important; }
 html[data-m24] ytmusic-player-page #side-panel tp-yt-paper-toggle-button {
   --paper-toggle-button-checked-bar-color: var(--m24-accent) !important;
   --paper-toggle-button-checked-button-color: var(--m24-accent) !important;
@@ -396,24 +400,25 @@ html[data-m24] ::-webkit-scrollbar-thumb { background: #494949; border: 2px soli
 /* More visible panel outlines, with optional restrained accent glow. */
 html[data-m24] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, ytmusic-grid-renderer),
 html[data-m24] ytmusic-player-page #side-panel {
-  border: 2px solid #414141 !important;
+  border: var(--m24-border-width, 2px) solid #414141 !important;
 }
 html[data-m24] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, ytmusic-grid-renderer):hover,
 html[data-m24] ytmusic-player-page #side-panel:hover { border-color: var(--m24-accent) !important; }
 html[data-m24][data-m24-glow] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, ytmusic-grid-renderer):hover,
-html[data-m24][data-m24-glow] ytmusic-player-page #side-panel:hover { box-shadow: 0 0 12px color-mix(in srgb, var(--m24-accent) 18%, transparent); }
+html[data-m24][data-m24-glow] ytmusic-player-page #side-panel:hover { box-shadow: 0 0 var(--m24-glow-size, 12px) color-mix(in srgb, var(--m24-accent) 22%, transparent); }
 /* Hide only the guide's scrollbar paint; wheel/keyboard scrolling still works. */
 html[data-m24] :is(#guide, #guide-wrapper, #mini-guide, ytmusic-guide-renderer, ytmusic-guide-renderer #sections) { scrollbar-width: none !important; }
 html[data-m24] :is(#guide, #mini-guide, ytmusic-guide-renderer) ::-webkit-scrollbar,
 html[data-m24] :is(#guide, #mini-guide, ytmusic-guide-renderer)::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-/* Media-only is local to this tab and leaves the native playback elements intact. */
+/* Media-only is local to this tab and leaves the native playback elements intact.
+   At rest only the song artwork or music video fills the viewport; controls appear on hover. */
 html[data-m24-media], html[data-m24-media] body { overflow: hidden !important; background: #000 !important; }
-html[data-m24-media] :is(#guide, #mini-guide, #mini-guide-background, ytmusic-browse-response, ytmusic-search-page) { display: none !important; }
+html[data-m24-media] :is(#guide, #mini-guide, #mini-guide-background, ytmusic-nav-bar, #nav-bar-background, #nav-bar-divider, ytmusic-browse-response, ytmusic-search-page) { display: none !important; }
 html[data-m24-media] ytmusic-player-page {
   position: fixed !important;
-  inset: var(--ytmusic-nav-bar-height, 64px) 0 var(--ytmusic-player-bar-height, 72px) !important;
+  inset: 0 !important;
   width: 100vw !important;
-  height: calc(100dvh - var(--ytmusic-nav-bar-height, 64px) - var(--ytmusic-player-bar-height, 72px)) !important;
+  height: 100dvh !important;
   margin: 0 !important; padding: 0 !important; transform: none !important;
   visibility: visible !important; opacity: 1 !important; z-index: 10000 !important; background: #000 !important;
 }
@@ -422,8 +427,31 @@ html[data-m24-media] ytmusic-player-page > .content {
   display: flex !important; gap: 0 !important; visibility: visible !important;
 }
 html[data-m24-media] ytmusic-player-page #side-panel { display: none !important; }
-html[data-m24-media] ytmusic-player-bar { z-index: 10001 !important; visibility: visible !important; }
-html[data-m24-media] ytmusic-player-page ytmusic-av-toggle { position: absolute !important; top: 12px; left: 12px; z-index: 2; }
+html[data-m24-media] ytmusic-player-bar {
+  position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  z-index: 10002 !important; visibility: visible !important;
+  opacity: 0 !important; pointer-events: none !important;
+  transition: opacity 180ms ease;
+}
+html[data-m24-media][data-m24-media-ui] ytmusic-player-bar,
+html[data-m24-media] ytmusic-player-bar:has(:focus-visible) {
+  opacity: 1 !important; pointer-events: auto !important;
+}
+html[data-m24-media] ytmusic-player-page ytmusic-av-toggle {
+  position: fixed !important; top: 14px !important; left: 14px !important; z-index: 10002 !important;
+  opacity: 0 !important; pointer-events: none !important;
+  transition: opacity 180ms ease;
+}
+html[data-m24-media][data-m24-media-ui] ytmusic-player-page ytmusic-av-toggle,
+html[data-m24-media] ytmusic-player-page ytmusic-av-toggle:has(:focus-visible) {
+  opacity: 1 !important; pointer-events: auto !important;
+}
+html[data-m24-media]:not([data-m24-media-ui]) ytmusic-player :is(#song-media-window, .player-controls-overlay, .top-row-controls, .player-minimize-button, .fullscreen-button, .exit-fullscreen-button, ytmusic-player-overlay-renderer, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-watermark) {
+  opacity: 0 !important; pointer-events: none !important;
+}
+html[data-m24-media] :is(ytmusic-menu-popup-renderer, tp-yt-iron-dropdown, tp-yt-paper-dialog, tp-yt-paper-toast) {
+  z-index: 10003 !important;
+}
 html[data-m24-media] ytmusic-player-page #main-panel {
   flex: 1 1 100% !important; width: 100% !important; height: 100% !important;
   max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
@@ -452,12 +480,30 @@ html[data-m24-media] ytmusic-player video { inset: 0 !important; margin: 0 !impo
 html[data-m24-media] ytmusic-player #thumbnail img { object-fit: contain !important; }
 html[data-m24] #m24-player-media,
 html[data-m24-media] #m24-player-media {
-  flex: 0 0 auto; margin-inline: 6px; padding: 6px 8px;
-  color: #ff4545; background: #101010; border: 1px solid #414141;
-  font: 11px Consolas, monospace; cursor: pointer; white-space: nowrap;
+  display: inline-flex !important; align-items: center;
+  flex: 0 0 auto !important; margin-inline: 6px; padding: 6px 8px;
+  color: var(--m24-accent, #ff4545); background: #101010; border: 1px solid #414141;
+  font: 11px var(--m24-font, Consolas, monospace); cursor: pointer; white-space: nowrap;
 }
 html[data-m24] #m24-player-media:is(:hover, [aria-pressed="true"]),
-html[data-m24-media] #m24-player-media:is(:hover, [aria-pressed="true"]) { border-color: #ff4545; background: #351c1c; }
+html[data-m24-media] #m24-player-media:is(:hover, [aria-pressed="true"]) { border-color: var(--m24-accent, #ff4545); background: var(--m24-accent-bg, #351c1c); }
+/* Zoom-proof floating Exit media button mounted outside the player bar. */
+html[data-m24-media] #m24-media-exit {
+  position: fixed !important; top: 14px !important; right: 14px !important; z-index: 10002 !important;
+  padding: 8px 12px !important; margin: 0 !important;
+  color: var(--m24-accent, #ff4545) !important; background: #101010 !important;
+  border: 1px solid var(--m24-accent, #ff4545) !important;
+  border-radius: var(--m24-radius, 0px) !important;
+  font: 12px var(--m24-font, Consolas, monospace) !important;
+  cursor: pointer !important; white-space: nowrap !important;
+  opacity: 0 !important; pointer-events: none !important;
+  transition: opacity 180ms ease;
+}
+html[data-m24-media][data-m24-media-ui] #m24-media-exit,
+html[data-m24-media] #m24-media-exit:focus-visible {
+  opacity: 1 !important; pointer-events: auto !important;
+}
+html[data-m24-media] #m24-media-exit:hover { background: var(--m24-accent-bg, #351c1c) !important; }
 /* Native media surfaces can paint their own grey/ambient backgrounds. */
 html[data-m24-media] :is(ytmusic-app, ytmusic-app-layout),
 html[data-m24-media] ytmusic-player-page :is(.content, #main-panel, ytmusic-player),
@@ -496,7 +542,7 @@ html[data-m24] :is(button, a[href], [role="button"], [role="tab"], [role="menuit
   color: var(--m24-accent) !important;
 }
 html[data-m24][data-m24-glow] :is(button, select, input, [role="button"], [role="tab"], [role="menuitem"], ytmusic-guide-entry-renderer, ytmusic-two-row-item-renderer, ytmusic-responsive-list-item-renderer, ytmusic-player-queue-item, ytmusic-player-queue-item-renderer):not([disabled]):not([aria-disabled="true"]):is(:hover, :focus-visible) {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--m24-accent) 24%, transparent) !important;
+  box-shadow: 0 0 var(--m24-glow-size, 12px) color-mix(in srgb, var(--m24-accent) 26%, transparent) !important;
 }
 html[data-m24] :is(tp-yt-paper-slider, [role="slider"]):hover { outline: 1px solid var(--m24-accent); outline-offset: -1px; }
 @media (prefers-reduced-motion: reduce) {

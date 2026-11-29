@@ -4,6 +4,18 @@ A standalone Chrome / Edge extension inspired by [refact0r/system24](https://git
 
 This is an independent project, unaffiliated with YouTube, Google, or the original system24 author. Discord's original stylesheet cannot be applied directly to YouTube Music; this extension provides an independent stylesheet and layout controls written for YouTube Music.
 
+![YT Music Home view with the system24 theme and thumbnails/titles blurred](docs/preview-home.png)
+
+## Previews
+
+**Player & queue view**
+
+![YT Music Player and Up Next queue view with the system24 theme and thumbnails/titles blurred](docs/preview-player.png)
+
+**Extension settings popup**
+
+<img src="docs/preview-popup.png" alt="YT Music // system24 extension popup settings" width="360">
+
 ## Install
 
 1. Open your local checkout, or download and extract the repository ZIP from GitHub (**Code → Download ZIP**).
@@ -17,9 +29,10 @@ After editing extension files locally, click **Reload** on the extension card an
 
 Click the extension's toolbar icon to adjust settings on the fly (preferences save locally and apply immediately to all open YouTube Music tabs without refreshing):
 
-- **Appearance:** Enable/disable the theme, switch between **Red** (default) and **Cyan** accents, and toggle subtle hover **Border glow**.
-- **Media-only view:** Toggle from the popup or the on-page **Media only** button beside the player bar's three-dot menu after selecting a song or video. Expands the native player to fill the page viewport against black while keeping playback controls, the progress bar, and the Song/Video switch intact. Press `Escape` or click **Exit media** to return. State is per tab and resets on refresh.
-- **Layout sliders:** Content width, panel spacing, queue width (capped at 45% on desktop; narrow windows keep YouTube Music's stacked layout), queue height (viewport percentage), and gap above the player. **Reset layout** restores sizing defaults while keeping your accent and enabled state.
+- **Appearance:** Enable/disable the theme, choose from 5 accents (**Red** default, **Cyan**, **Green**, **Purple**, **Amber**), toggle **Border glow**, and switch **Frame edge legends** on or off.
+- **Media-only view:** Toggle from the popup or the on-page **Media only** button beside the player bar's three-dot menu after selecting a song or video. Hides all surrounding UI (top nav bar, sidebar, queue, and idle overlays) so only the song artwork (in Song mode) or music video (in Video mode) fills the entire viewport against black. Move your cursor onto the window to fade in the floating **Exit media** button (top-right, zoom-proof at any browser zoom level), **Song / Video** switch (top-left), and bottom playback bar; move the cursor away or leave it idle (configurable 1–6s) and the controls disappear again. Press `Escape` or click **Exit media** to return. State is per tab and resets on refresh.
+- **Style & typography sliders:** Panel border thickness (`0–4px`, `0px` hides borders), corner radius (`0–16px`, `0px` sharp square), title text size (`11–18px`), shelf heading size (`14–26px`), glow intensity (`4–28px`), and Media UI auto-hide delay (`1–6s`).
+- **Layout sliders:** Content width, panel spacing, queue width (capped at 45% on desktop; narrow windows keep YouTube Music's stacked layout), queue height (viewport percentage), and gap above the player. **Reset layout** restores layout/library sliders while keeping your appearance settings; **Reset all** restores every preference to defaults.
 - **Library layout sliders:** Grid columns (capped at 4 on narrow screens), card spacing, and top spacing below Library tabs, scoped to Library grid views so song lists stay intact.
 
 Album artwork, music videos, and YouTube Music's playback controls remain native. Uses locally installed DM Mono when available, with local monospace fallbacks (`Cascadia Mono`, `SFMono-Regular`, `Consolas`, `Liberation Mono`, `monospace`); no remote fonts are downloaded.
@@ -27,8 +40,9 @@ Album artwork, music videos, and YouTube Music's playback controls remain native
 ## Repository layout
 
 - [`extension/`](extension/) contains the unpacked browser extension (`manifest.json`, theme stylesheet, content scripts, and settings popup).
+- [`docs/`](docs/) contains redacted preview screenshots of the Home view, Player/Queue view, and extension settings popup.
 - [`scripts/`](scripts/) contains the local verification and security check script.
-- [`CHANGELOG.md`](CHANGELOG.md) records the version history (`1.0.1` – `1.4.0`).
+- [`CHANGELOG.md`](CHANGELOG.md) records the version history (`1.0.1` – `1.5.0`).
 - [`SECURITY.md`](SECURITY.md) documents the extension's security boundaries and vulnerability reporting process.
 - [`LICENSE`](LICENSE) contains the MIT License.
 

@@ -6,8 +6,8 @@ Only the latest release on the `main` branch is actively maintained.
 
 | Version | Supported |
 | ------- | --------- |
-| 1.4.x   | Yes       |
-| < 1.4.0 | No        |
+| 1.5.x   | Yes       |
+| < 1.5.0 | No        |
 
 ## Security Model and Boundaries
 

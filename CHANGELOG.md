@@ -2,6 +2,13 @@
 
 All notable changes to **YT Music // system24** are documented in this file.
 
+## 1.5.0
+
+- Upgraded **Media-only view** to remove all surrounding UI (top navigation bar, sidebar, queue, and idle player overlays) so only the song thumbnail (Song mode) or music video (Video mode) fills the full `100vw × 100dvh` viewport against black.
+- Added cursor-driven hover reveal for Media-only controls: moving the cursor onto the window fades in a zoom-proof floating **Exit media** button (top-right, outside YouTube's collapsing player bar), the **Song / Video** toggle (top-left), and the bottom playback bar; moving the cursor out of the window or leaving it idle hides them again while hovering or focusing controls keeps them open.
+- Fixed the player-bar **Media only** / **Exit media** button disappearing on browser zoom by re-mounting on `resize` and falling back to visible right-side controls when YouTube hides the middle controls.
+- Expanded popup adjustment settings with 5 accent themes (**Red**, **Cyan**, **Green**, **Purple**, **Amber**) applied consistently across all panels, chips, queue highlights, and the popup itself; added **Frame edge legends** toggle, collapsible **Style & typography** controls (panel border thickness, corner radius, title text size, shelf heading size, glow intensity, Media UI auto-hide delay), and a **Reset all** button.
+
 ## 1.4.0
 
 - Positioned shelf headings on the top frame edge like terminal panel legends while keeping the native heading and links intact, with a panel-colored background interrupting the border.

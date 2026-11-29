@@ -2,12 +2,14 @@
   "use strict";
   const apply = (values) => {
     const settings = M24.normalize(values);
-    document.documentElement.toggleAttribute("data-m24", settings.enabled !== false);
-    document.documentElement.toggleAttribute("data-m24-glow", settings.glow);
-    document.documentElement.setAttribute("data-m24-view", location.pathname.startsWith("/library") ? "library" : "other");
-    document.documentElement.setAttribute("data-m24-accent", settings.accent === "cyan" ? "cyan" : "red");
+    const root = document.documentElement;
+    root.toggleAttribute("data-m24", settings.enabled !== false);
+    root.toggleAttribute("data-m24-glow", settings.glow);
+    root.toggleAttribute("data-m24-legends", settings.shelfLegends);
+    root.setAttribute("data-m24-view", location.pathname.startsWith("/library") ? "library" : "other");
+    root.setAttribute("data-m24-accent", settings.accent);
     for (const [key, spec] of Object.entries(M24.controls)) {
-      document.documentElement.style.setProperty(spec.css, settings[key] + spec.unit);
+      if (spec.css) root.style.setProperty(spec.css, settings[key] + spec.unit);
     }
   };
   let revision = 0;

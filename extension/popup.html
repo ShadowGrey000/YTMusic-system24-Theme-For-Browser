@@ -14,19 +14,49 @@
     <fieldset disabled id="settings">
       <legend>appearance</legend>
       <label class="row" for="enabled">Theme enabled <input type="checkbox" id="enabled" role="switch"></label>
-      <label class="row" for="accent">Accent <select id="accent"><option value="red">Red</option><option value="cyan">Cyan</option></select></label>
+      <label class="row" for="accent">Accent
+        <select id="accent">
+          <option value="red">Red (default)</option>
+          <option value="cyan">Cyan</option>
+          <option value="green">Green</option>
+          <option value="purple">Purple</option>
+          <option value="amber">Amber</option>
+        </select>
+      </label>
       <label class="row" for="glow">Border glow <input type="checkbox" id="glow" role="switch"></label>
+      <label class="row" for="shelfLegends">Frame edge legends <input type="checkbox" id="shelfLegends" role="switch"></label>
       <button class="media-view" type="button" id="media-view">Toggle media-only view</button>
-      <div class="layout-heading">layout <button type="button" id="reset">Reset layout</button></div>
-      <label class="slider" for="contentWidth">Content width <output id="contentWidthValue" for="contentWidth"></output><input type="range" id="contentWidth" min="960" max="2200" step="20"></label>
-      <label class="slider" for="spacing">Panel spacing <output id="spacingValue" for="spacing"></output><input type="range" id="spacing" min="8" max="32" step="1"></label>
-      <label class="slider" for="queueWidth">Queue width <output id="queueWidthValue" for="queueWidth"></output><input type="range" id="queueWidth" min="300" max="900" step="10"></label>
-      <label class="slider" for="queueHeight">Queue height <output id="queueHeightValue" for="queueHeight"></output><input type="range" id="queueHeight" min="45" max="95" step="1"></label>
-      <label class="slider" for="bottomGap">Gap above player <output id="bottomGapValue" for="bottomGap"></output><input type="range" id="bottomGap" min="12" max="96" step="1"></label>
-      <div class="layout-heading">library layout</div>
-      <label class="slider" for="libraryColumns">Grid columns <output id="libraryColumnsValue" for="libraryColumns"></output><input type="range" id="libraryColumns" min="4" max="14" step="1"></label>
-      <label class="slider" for="libraryGap">Grid spacing <output id="libraryGapValue" for="libraryGap"></output><input type="range" id="libraryGap" min="8" max="40" step="1"></label>
-      <label class="slider" for="libraryTop">Tab and grid spacing <output id="libraryTopValue" for="libraryTop"></output><input type="range" id="libraryTop" min="0" max="80" step="2"></label>
+
+      <details open>
+        <summary>style &amp; typography</summary>
+        <label class="slider" for="borderWidth">Panel border thickness <output id="borderWidthValue" for="borderWidth"></output><input type="range" id="borderWidth" min="0" max="4" step="1"></label>
+        <label class="slider" for="radius">Corner radius <output id="radiusValue" for="radius"></output><input type="range" id="radius" min="0" max="16" step="1"></label>
+        <label class="slider" for="fontSize">Title text size <output id="fontSizeValue" for="fontSize"></output><input type="range" id="fontSize" min="11" max="18" step="1"></label>
+        <label class="slider" for="headingSize">Shelf heading size <output id="headingSizeValue" for="headingSize"></output><input type="range" id="headingSize" min="14" max="26" step="1"></label>
+        <label class="slider" for="glowStrength">Glow intensity <output id="glowStrengthValue" for="glowStrength"></output><input type="range" id="glowStrength" min="4" max="28" step="2"></label>
+        <label class="slider" for="mediaHideDelay">Media UI auto-hide <output id="mediaHideDelayValue" for="mediaHideDelay"></output><input type="range" id="mediaHideDelay" min="1" max="6" step="1"></label>
+      </details>
+
+      <details open>
+        <summary>layout</summary>
+        <label class="slider" for="contentWidth">Content width <output id="contentWidthValue" for="contentWidth"></output><input type="range" id="contentWidth" min="960" max="2200" step="20"></label>
+        <label class="slider" for="spacing">Panel spacing <output id="spacingValue" for="spacing"></output><input type="range" id="spacing" min="8" max="32" step="1"></label>
+        <label class="slider" for="queueWidth">Queue width <output id="queueWidthValue" for="queueWidth"></output><input type="range" id="queueWidth" min="300" max="900" step="10"></label>
+        <label class="slider" for="queueHeight">Queue height <output id="queueHeightValue" for="queueHeight"></output><input type="range" id="queueHeight" min="45" max="95" step="1"></label>
+        <label class="slider" for="bottomGap">Gap above player <output id="bottomGapValue" for="bottomGap"></output><input type="range" id="bottomGap" min="12" max="96" step="1"></label>
+      </details>
+
+      <details>
+        <summary>library layout</summary>
+        <label class="slider" for="libraryColumns">Grid columns <output id="libraryColumnsValue" for="libraryColumns"></output><input type="range" id="libraryColumns" min="4" max="14" step="1"></label>
+        <label class="slider" for="libraryGap">Grid spacing <output id="libraryGapValue" for="libraryGap"></output><input type="range" id="libraryGap" min="8" max="40" step="1"></label>
+        <label class="slider" for="libraryTop">Tab and grid spacing <output id="libraryTopValue" for="libraryTop"></output><input type="range" id="libraryTop" min="0" max="80" step="2"></label>
+      </details>
+
+      <div class="actions">
+        <button type="button" id="reset">Reset layout</button>
+        <button type="button" id="reset-all">Reset all</button>
+      </div>
     </fieldset>
     <p id="status" role="status">Loading preferences…</p>
     <a class="open" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">open YouTube Music ↗</a>

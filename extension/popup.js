@@ -2,47 +2,82 @@
 const enabled = document.getElementById("enabled");
 const accent = document.getElementById("accent");
 const glow = document.getElementById("glow");
+const shelfLegends = document.getElementById("shelfLegends");
 const settings = document.getElementById("settings");
 const status = document.getElementById("status");
 const reset = document.getElementById("reset");
+const resetAll = document.getElementById("reset-all");
 const sliders = Object.fromEntries(Object.keys(M24.controls).map(key => [key, document.getElementById(key)]));
-function labels() {
-  for (const [key, input] of Object.entries(sliders)) {
-    document.getElementById(key + "Value").textContent = key === "queueHeight" ? input.value + "% of screen" : key === "libraryColumns" ? input.value + " columns" : input.value + "px";
+
+function formatValue(key, value) {
+  if (key === "queueHeight") return value + "% of screen";
+  if (key === "libraryColumns") return value + " columns";
+  if (key === "mediaHideDelay") return value + "s";
+  if (key === "borderWidth" && Number(value) === 0) return "0px (hidden)";
+  if (key === "radius" && Number(value) === 0) return "0px (square)";
+  return value + "px";
+}
+
+function syncAccentTheme(value) {
+  if (document.documentElement?.setAttribute) {
+    document.documentElement.setAttribute("data-p24-accent", value);
   }
 }
+
+function labels() {
+  for (const [key, input] of Object.entries(sliders)) {
+    document.getElementById(key + "Value").textContent = formatValue(key, input.value);
+  }
+}
+
+function render(values) {
+  enabled.checked = values.enabled !== false;
+  accent.value = values.accent;
+  glow.checked = values.glow;
+  shelfLegends.checked = values.shelfLegends !== false;
+  for (const [key, input] of Object.entries(sliders)) input.value = values[key];
+  syncAccentTheme(values.accent);
+  labels();
+}
+
 async function load() {
   try {
     const saved = M24.normalize(await chrome.storage.local.get(M24.defaults));
-    enabled.checked = saved.enabled !== false;
-    accent.value = saved.accent === "cyan" ? "cyan" : "red";
-    glow.checked = saved.glow;
-    for (const [key, input] of Object.entries(sliders)) input.value = saved[key];
-    labels();
+    render(saved);
     settings.disabled = false;
     status.textContent = "Changes apply instantly. Narrow windows limit queue width.";
   } catch {
     status.textContent = "Could not load settings. Reopen this popup.";
   }
 }
+
 let pending = Promise.resolve();
 function save() {
   labels();
-  const values = M24.normalize({ enabled: enabled.checked, accent: accent.value, glow: glow.checked, ...Object.fromEntries(Object.entries(sliders).map(([key, input]) => [key, input.value])) });
+  const values = M24.normalize({
+    enabled: enabled.checked,
+    accent: accent.value,
+    glow: glow.checked,
+    shelfLegends: shelfLegends.checked,
+    ...Object.fromEntries(Object.entries(sliders).map(([key, input]) => [key, input.value]))
+  });
+  syncAccentTheme(values.accent);
   // Serialize rapid slider updates so an older save cannot overwrite a new one.
   pending = pending.then(async () => {
     try {
       await chrome.storage.local.set(values);
-      status.textContent = values.enabled ? "Saved // layout updated." : "Theme off // preferences saved.";
+      status.textContent = values.enabled ? "Saved // preferences updated." : "Theme off // preferences saved.";
     } catch {
       status.textContent = "Could not save. Adjust a control to retry.";
     }
   });
   return pending;
 }
+
 enabled.addEventListener("change", save);
 accent.addEventListener("change", save);
 glow.addEventListener("change", save);
+shelfLegends.addEventListener("change", save);
 document.getElementById("media-view").addEventListener("click", async () => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -55,7 +90,13 @@ document.getElementById("media-view").addEventListener("click", async () => {
 });
 for (const input of Object.values(sliders)) input.addEventListener("input", save);
 reset.addEventListener("click", () => {
-  for (const [key, input] of Object.entries(sliders)) input.value = M24.defaults[key];
+  for (const [key, spec] of Object.entries(M24.controls)) {
+    if (spec.group === "layout") sliders[key].value = M24.defaults[key];
+  }
+  return save();
+});
+resetAll.addEventListener("click", () => {
+  render(M24.defaults);
   return save();
 });
 load();
