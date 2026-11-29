@@ -10,6 +10,8 @@ This is an independent project, unaffiliated with YouTube, Google, or the origin
 
 ### Before & After
 
+> **[Open interactive Before / After Swipe comparison on GitHub](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/commit/8269c759859df256d44145d72d88359c07b4e8b3)** — click **Swipe** or **Onion Skin** below each image to drag between default YouTube Music and **YT Music // system24**.
+
 | View | Before (Default YouTube Music) | After (YT Music // system24) |
 | --- | :---: | :---: |
 | **Home** | ![Default YouTube Music Home view](docs/Home%20Page%20Before.png) | ![YT Music // system24 Home view](docs/Home%20Page%20After.png) |
