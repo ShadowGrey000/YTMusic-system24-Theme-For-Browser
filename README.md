@@ -4,17 +4,22 @@ A standalone Chrome / Edge extension inspired by [refact0r/system24](https://git
 
 This is an independent project, unaffiliated with YouTube, Google, or the original system24 author. Discord's original stylesheet cannot be applied directly to YouTube Music; this extension provides an independent stylesheet and layout controls written for YouTube Music.
 
-![YT Music Home view with the system24 theme and thumbnails/titles blurred](docs/preview-home.png)
+![YT Music Home view with the system24 theme](docs/Home%20Page%20After.png)
 
 ## Previews
 
-**Player & queue view**
+### Before & After
 
-![YT Music Player and Up Next queue view with the system24 theme and thumbnails/titles blurred](docs/preview-player.png)
+| View | Before (Default YouTube Music) | After (YT Music // system24) |
+| --- | :---: | :---: |
+| **Home** | ![Default YouTube Music Home view](docs/Home%20Page%20Before.png) | ![YT Music // system24 Home view](docs/Home%20Page%20After.png) |
+| **Player & Queue** | ![Default YouTube Music Player view](docs/Music%20Player%20Before.png) | ![YT Music // system24 Player and Queue view](docs/Music%20Player%20After.png) |
 
-**Extension settings popup**
+*(Click any screenshot on GitHub to inspect it full-size.)*
 
-<img src="docs/preview-popup.png" alt="YT Music // system24 extension popup settings" width="360">
+### Extension settings popup
+
+<img src="docs/Settings%20list.png" alt="YT Music // system24 extension popup settings" width="360">
 
 ## Install
 
