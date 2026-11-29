@@ -4,24 +4,21 @@ A standalone Chrome / Edge extension inspired by [refact0r/system24](https://git
 
 This is an independent project, unaffiliated with YouTube, Google, or the original system24 author. Discord's original stylesheet cannot be applied directly to YouTube Music; this extension provides an independent stylesheet and layout controls written for YouTube Music.
 
-![YT Music Home view with the system24 theme](docs/Home%20Page%20After.png)
-
 ## Previews
 
-### Before & After
+**1. Home page**
 
-> **[Open interactive Before / After Swipe comparison on GitHub](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/commit/8269c759859df256d44145d72d88359c07b4e8b3)** — click **Swipe** or **Onion Skin** below each image to drag between default YouTube Music and **YT Music // system24**.
+![YT Music // system24 Home page — Before and After swipe comparison](docs/swipe-home.webp)
 
-| View | Before (Default YouTube Music) | After (YT Music // system24) |
-| --- | :---: | :---: |
-| **Home** | ![Default YouTube Music Home view](docs/Home%20Page%20Before.png) | ![YT Music // system24 Home view](docs/Home%20Page%20After.png) |
-| **Player & Queue** | ![Default YouTube Music Player view](docs/Music%20Player%20Before.png) | ![YT Music // system24 Player and Queue view](docs/Music%20Player%20After.png) |
+**2. Player & Queue**
 
-*(Click any screenshot on GitHub to inspect it full-size.)*
+![YT Music // system24 Player and Queue — Before and After swipe comparison](docs/swipe-player.webp)
 
-### Extension settings popup
+**3. Extension settings**
 
 <img src="docs/Settings%20list.png" alt="YT Music // system24 extension popup settings" width="360">
+
+*(Want to drag the divider manually? Open the [interactive GitHub Swipe diff](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/commit/8269c759859df256d44145d72d88359c07b4e8b3) and click **Swipe**.)*
 
 ## Install
 
