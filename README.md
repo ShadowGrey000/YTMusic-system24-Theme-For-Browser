@@ -8,15 +8,17 @@ This is an independent project, unaffiliated with YouTube, Google, or the origin
 
 **1. Home page**
 
-![Default YouTube Music Home page](docs/Home%20Page%20Before.png)
+![YT Music // system24 Home page — Before and After](docs/home-animation.webp)
 
 **2. Player & Queue**
 
-![Default YouTube Music Player and Queue](docs/Music%20Player%20Before.png)
+![YT Music // system24 Player and Queue — Before and After](docs/player-animation.webp)
 
 **3. Extension settings**
 
 <img src="docs/Settings%20list.png" alt="YT Music // system24 extension popup settings" width="360">
+
+*(Want to drag the divider manually? Open the [interactive GitHub Swipe diff](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/commit/8269c759859df256d44145d72d88359c07b4e8b3) and click **Swipe**.)*
 
 ## Install
 
