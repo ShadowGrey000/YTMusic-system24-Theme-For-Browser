@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "YT Music // system24",
+  "version": "1.4.0",
+  "description": "A terminal-inspired YouTube Music theme with square panels, monospace type, and system24 colors.",
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["https://music.youtube.com/*"],
+    "css": ["theme.css"],
+    "js": ["settings.js", "theme.js", "media.js"],
+    "run_at": "document_start"
+  }],
+  "action": {
+    "default_title": "YT Music // system24",
+    "default_popup": "popup.html"
+  }
+}

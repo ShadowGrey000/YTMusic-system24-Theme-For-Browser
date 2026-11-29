@@ -1,0 +1,23 @@
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Packaging, signing keys, and secrets (never commit)
+*.zip
+*.crx
+*.xpi
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+
+# Logs and local scratch/editor state
+*.log
+node_modules/
+.vscode/
+.idea/
+.continue/
+.kilo/

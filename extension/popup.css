@@ -1,0 +1,24 @@
+:root { color-scheme: dark; font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; background: #0c0c0c; color: #c5c5c5; }
+* { box-sizing: border-box; }
+body { width: 360px; max-height: 580px; overflow-y: auto; margin: 0; padding: 20px; }
+header { display: flex; gap: 12px; align-items: center; padding-bottom: 20px; }
+.mark { color: #ff4545; font-size: 26px; }
+h1 { font-size: 14px; font-weight: 500; margin: 0 0 5px; }
+p { color: #999; font-size: 11px; margin: 0; }
+fieldset { margin: 0; padding: 6px 14px; border: 1px solid #414141; }
+legend { padding: 0 6px; color: #ff4545; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; }
+input { accent-color: #ff4545; width: 17px; height: 17px; cursor: pointer; }
+.layout-heading { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 12px; border-top: 1px solid #333; padding-top: 14px; color: #ff4545; }
+button { background: #191919; color: #ff4545; border: 1px solid #493030; font: inherit; padding: 6px; cursor: pointer; }
+.media-view { width: 100%; margin: 8px 0; padding: 10px; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 12px 0; font-size: 11px; }
+.slider output { color: #aaa; font-variant-numeric: tabular-nums; }
+.slider input { width: 100%; height: 18px; margin: 0; grid-column: 1 / -1; }
+select { font: inherit; padding: 6px; background: #232323; border: 1px solid #494949; border-radius: 0; color: #ddd; }
+:focus-visible { outline: 2px solid #ff4545; outline-offset: 3px; }
+#status { min-height: 30px; padding: 12px 0; }
+a { color: #ff4545; text-underline-offset: 3px; }
+.open { display: block; padding: 12px; border: 1px solid #593131; text-decoration: none; text-align: center; }
+.open:hover { background: #351c1c; border-color: #ff4545; }
+footer { margin-top: 20px; font-size: 10px; color: #999; }

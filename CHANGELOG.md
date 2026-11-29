@@ -1,0 +1,91 @@
+# Changelog
+
+All notable changes to **YT Music // system24** are documented in this file.
+
+## 1.4.0
+
+- Positioned shelf headings on the top frame edge like terminal panel legends while keeping the native heading and links intact, with a panel-colored background interrupting the border.
+- Aligned shelf header actions along a shared 36px centerline in `More`, `previous`, `next` order.
+
+## 1.3.5
+
+- Gave notification messages (such as "Saved to liked music") light grey text, set native inverse text variables to light grey, and added a light grey fallback for interface labels and inputs.
+- Preserved priority for existing hover, selection, and playing accent rules over the fallback.
+
+## 1.3.4
+
+- Extended accent hover highlights to buttons, links, tabs, inputs, navigation, music cards, queue rows, and menu items using an inset outline to prevent layout shifts.
+- Matched keyboard focus feedback and extended **Border glow** to hovered controls and cards.
+
+## 1.3.2
+
+- Fixed Library width controls by overriding YouTube Music's separate native content-width limit on the Library route and applying the adjustable column grid to both direct card lists and nested grids.
+- Centered and synchronized the Library page header and collection grid width.
+
+## 1.3.1
+
+- Highlighted currently playing song and album cards with a red outline, dark red fill, and red title, applying the same treatment to playing rows in list views.
+
+## 1.3.0
+
+- Extended layout sliders to the Library tab: content width now controls its grid and filter area, with new controls for grid columns, card spacing, and top spacing below Library tabs.
+- Scoped grid layout changes to Library views while leaving song lists intact, capping narrow screens at four columns.
+
+## 1.2.4
+
+- Styled category/filter labels light grey at rest and accent-colored on hover, keyboard focus, press, or selection for both home-page categories and queue filters.
+- Supported selection state on both the inner tab anchor and the outer chip.
+
+## 1.2.3
+
+- Styled category-chip labels with accent color, including selected labels.
+- Added an on-page **Media only** / **Exit media** button beside the player bar's three-dot menu that persists when YouTube rebuilds its controls.
+- Expanded collapsed native players when entering media view, removed aspect-ratio padding from the song-video wrapper, and resized native video/thumbnail layers without overriding their display rules or replacing media sources. Kept the progress bar visible.
+
+## 1.2.2
+
+- Fixed collapsed/blank music tiles caused by a shelf-wide percentage width override by scoping the responsive width override to the header only.
+- Media view hides the queue and left navigation while preserving the top navigation, Song/Video choice, and bottom playback/progress bar, with video/artwork filling the remaining viewport against black.
+
+## 1.2.1
+
+- Restored grey panel borders at rest, with accent borders and optional glow only on hover.
+- Updated carousel headers to use a flexible title column with trailing action columns.
+- Painted native player surfaces black in media view and prevented desktop layout rules from overriding media view's full-width main panel.
+
+## 1.2.0
+
+- Allowed shelf header titles to flex so `More`/arrow controls follow the selected panel width, strengthened panel borders, and added the saved **Border glow** toggle.
+- Hid left guide scrollbars while keeping scrolling available.
+- Added per-tab **Media-only view** (toggleable from the popup or on-page control; press `Escape` to exit) filling the page viewport with native media without changing Song/Video choice or playback.
+
+## 1.1.0
+
+- Darkened the main background and panels.
+- Added saved layout sliders to the popup: content width, panel spacing, queue width (capped at 45% on desktop), queue height (viewport percentage), and gap above the player, plus **Reset layout**.
+- Preserved YouTube Music's native stacked layout on narrow windows.
+
+## 1.0.5
+
+- Painted inner queue button labels and chip text in the accent color, including previously black `Save` and `All` labels.
+- Reserved a 24px bottom gap and viewport height cap on the right panel, keeping its tabs fixed while only inner content scrolls with contained overscroll.
+
+## 1.0.4
+
+- Highlighted the selected/current queue song with a dark red background, red title, and red left marker (retained while paused).
+- Added bottom separators for queue songs, the queue header, and autoplay sections.
+
+## 1.0.3
+
+- Separated the seek bar into a light grey unplayed/buffered track and an accent-colored played segment and knob; removed the full-width red player border.
+- Unified the right-side player panel under a single outer frame with duplicate queue borders removed.
+- Applied `border-box` sizing to narrow sidebar surfaces and suppressed unintended horizontal overflow.
+
+## 1.0.2
+
+- Set red as the default accent (including migrating legacy purple preferences), with cyan as an optional accent.
+- Aligned carousel frames and category rows to a shared responsive centered width, removed nested native gutters inside frames, tightened heading sizes, removed unused chip top padding, and reduced gutters on narrow screens.
+
+## 1.0.1
+
+- Fixed blank browse pages by clearing only the background paint on `.background-gradient` (which wraps headers, chips, and shelves) while fading out only the separate decorative `.immersive-background` layer.
