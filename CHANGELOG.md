@@ -2,6 +2,10 @@
 
 All notable changes to **YT Music // system24** are documented in this file.
 
+## 2.2.2
+
+- Added a **Pause when not in focus** switch for the HUD style, off by default. While the YouTube Music tab is in the background, minimized or not in focus, the background lights freeze in place and the HUD cursor is removed; everything resumes from the same spot when you return. Opening the extension popup does not pause the page.
+
 ## 2.2.1
 
 - Added a **Save resources** switch to the popup, off by default. It freezes the HUD backdrop (light beams, particles, drifting accent light and pointer glow), replaces the HUD cursor with the normal one, stops the blinking title cursor, and removes **Border glow** and the wide panel shadows. The colors, layout and still grid stay.

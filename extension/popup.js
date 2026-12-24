@@ -4,6 +4,7 @@ const saver = document.getElementById("saver");
 const style = document.getElementById("style");
 const hudMotion = document.getElementById("hudMotion");
 const hudCursor = document.getElementById("hudCursor");
+const hudPause = document.getElementById("hudPause");
 const accent = document.getElementById("accent");
 const glow = document.getElementById("glow");
 const shelfLegends = document.getElementById("shelfLegends");
@@ -28,7 +29,7 @@ function syncPopupTheme(values) {
     document.documentElement.setAttribute("data-p24-style", values.style);
   }
   // Saving resources overrides these, but their saved choices are kept for later.
-  hudMotion.disabled = hudCursor.disabled = values.style !== "hud" || values.saver;
+  hudMotion.disabled = hudCursor.disabled = hudPause.disabled = values.style !== "hud" || values.saver;
   glow.disabled = values.saver;
 }
 
@@ -44,6 +45,7 @@ function render(values) {
   style.value = values.style;
   hudMotion.checked = values.hudMotion !== false;
   hudCursor.checked = values.hudCursor !== false;
+  hudPause.checked = values.hudPause;
   accent.value = values.accent;
   glow.checked = values.glow;
   shelfLegends.checked = values.shelfLegends !== false;
@@ -72,6 +74,7 @@ function save() {
     style: style.value,
     hudMotion: hudMotion.checked,
     hudCursor: hudCursor.checked,
+    hudPause: hudPause.checked,
     accent: accent.value,
     glow: glow.checked,
     shelfLegends: shelfLegends.checked,
@@ -95,6 +98,7 @@ saver.addEventListener("change", save);
 style.addEventListener("change", save);
 hudMotion.addEventListener("change", save);
 hudCursor.addEventListener("change", save);
+hudPause.addEventListener("change", save);
 accent.addEventListener("change", save);
 glow.addEventListener("change", save);
 shelfLegends.addEventListener("change", save);
@@ -119,4 +123,14 @@ resetAll.addEventListener("click", () => {
   render(M24.defaults);
   return save();
 });
+// While this stays connected, the page keeps moving even though the popup has the focus.
+async function holdPage() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const port = chrome.tabs.connect(tab.id, { name: "m24-popup" });
+    // Reading the error keeps other sites, which have no listener, out of the log.
+    port.onDisconnect.addListener(() => void chrome.runtime.lastError);
+  } catch {}
+}
+holdPage();
 load();

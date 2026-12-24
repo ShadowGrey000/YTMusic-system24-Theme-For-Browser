@@ -109,12 +109,20 @@ const storage = {
     set: async values => { saved = { ...saved, ...values }; }
   }
 };
+const pageEvents = {};
+const listenPage = (type, fn) => { pageEvents[type] = fn; };
+let focused = true;
+let pauseTimer = null;
+let connectPopup;
 const themeContext = vm.createContext({
-  document: { documentElement: {
+  window: { addEventListener: listenPage },
+  setTimeout: fn => { pauseTimer = fn; return 1; },
+  clearTimeout: () => { pauseTimer = null; },
+  document: { hidden: false, hasFocus: () => focused, addEventListener: listenPage, documentElement: {
     toggleAttribute: (key, value) => value ? attrs.set(key, '') : attrs.delete(key),
     setAttribute: (key, value) => { attrs.set(key, value); rootAttributes.set(key, value); },
     style: { setProperty: (key, value) => properties.set(key, value) }
-  } }, location: { pathname: '/library' }, chrome: { storage }
+  } }, location: { pathname: '/library' }, chrome: { storage, runtime: { onConnect: { addListener: fn => { connectPopup = fn; } } } }
 });
 vm.runInContext(read('settings.js'), themeContext);
 assert.equal(themeContext.M24.normalize(null).enabled, true, 'null settings must normalize safely');
@@ -126,7 +134,7 @@ for (const accentName of ['red', 'cyan', 'green', 'purple', 'amber']) {
 assert.equal(themeContext.M24.normalize(undefined).style, 'classic', 'the original style stays the default');
 assert.equal(themeContext.M24.normalize({ style: 'hud' }).style, 'hud', 'HUD style supported');
 assert.equal(themeContext.M24.normalize({ style: 'invalid' }).style, 'classic', 'unknown style falls back to classic');
-for (const id of ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls)]) {
+for (const id of ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'hudPause', 'accent', 'glow', 'shelfLegends', 'media-view', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls)]) {
   assert.ok(popupHtml.includes(`id="${id}"`), `popup.html missing control id="${id}"`);
 }
 vm.runInContext(read('theme.js'), themeContext);
@@ -171,6 +179,38 @@ saved.saver = false;
 onChange({ saver: {} }, 'local');
 await flush();
 for (const name of ['data-m24-hud-motion', 'data-m24-hud-cursor', 'data-m24-glow']) assert.equal(attrs.has(name), true, `${name} returns afterwards`);
+// Pausing out of focus: opt-in, immediate when hidden, delayed when visible, held off by the popup
+focused = false;
+pageEvents.blur();
+assert.equal(pauseTimer, null, 'pausing is off by default');
+saved = { enabled: true, style: 'hud', hudPause: true };
+focused = true;
+onChange({ hudPause: {} }, 'local');
+await flush();
+assert.equal(attrs.has('data-m24-paused'), false, 'a focused page keeps moving');
+focused = false;
+pageEvents.blur();
+assert.equal(attrs.has('data-m24-paused'), false, 'a brief focus loss does not pause');
+pauseTimer();
+assert.equal(attrs.has('data-m24-paused'), true, 'an unfocused page pauses');
+let closePopup;
+connectPopup({ name: 'other', onDisconnect: { addListener() { throw Error('unknown ports must be ignored'); } } });
+connectPopup({ name: 'm24-popup', onDisconnect: { addListener: fn => { closePopup = fn; } } });
+assert.equal(attrs.has('data-m24-paused'), false, 'the open popup keeps the page moving');
+closePopup();
+pauseTimer();
+assert.equal(attrs.has('data-m24-paused'), true, 'closing the popup without returning to the page pauses');
+focused = true;
+pageEvents.focus();
+assert.equal(attrs.has('data-m24-paused'), false, 'focus resumes at once');
+themeContext.document.hidden = true;
+pageEvents.visibilitychange();
+assert.equal(attrs.has('data-m24-paused'), true, 'a hidden page pauses at once');
+saved.hudPause = false;
+onChange({ hudPause: {} }, 'local');
+await flush();
+assert.equal(attrs.has('data-m24-paused'), false, 'turning the option off resumes');
+themeContext.document.hidden = false;
 saved = { enabled: true, accent: 'red', queueWidth: 700, bottomGap: 40 };
 onChange({ queueWidth: {}, bottomGap: {} }, 'local');
 await flush();
@@ -182,13 +222,14 @@ let resolveInitial;
 let raceOnChange;
 const raceAttrs = new Map();
 const raceContext = vm.createContext({
-  document: { documentElement: {
+  window: { addEventListener() {} }, clearTimeout() {},
+  document: { addEventListener() {}, documentElement: {
     toggleAttribute: (key, value) => value ? raceAttrs.set(key, '') : raceAttrs.delete(key),
     setAttribute: (key, value) => raceAttrs.set(key, value),
     style: { setProperty() {} }
   } },
   location: { pathname: '/' },
-  chrome: { storage: {
+  chrome: { runtime: { onConnect: { addListener() {} } }, storage: {
     onChanged: { addListener: fn => { raceOnChange = fn; } },
     local: {
       get: (() => {
@@ -212,7 +253,7 @@ assert.equal(raceAttrs.has('data-m24'), false, 'delayed initial read must not ov
 // Popup behavior and error handling checks
 saved = { enabled: false, accent: 'cyan', borderWidth: 3 };
 const popupAttrs = new Map();
-const ids = ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'settings', 'status', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls).flatMap(key => [key, key + 'Value'])];
+const ids = ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'hudPause', 'accent', 'glow', 'shelfLegends', 'media-view', 'settings', 'status', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls).flatMap(key => [key, key + 'Value'])];
 const elements = Object.fromEntries(ids.map(id => [id, { disabled: false, addEventListener(type, fn) { this[type] = fn; } }]));
 const popupContext = vm.createContext({
   document: {
@@ -437,7 +478,7 @@ const hudElement = () => ({
   marks: new Set(),
   toggleAttribute(key, value) { value ? this.marks.add(key) : this.marks.delete(key); },
   setAttribute() {}, append(...nodes) { this.children = nodes; }, replaceChildren() { this.children = []; },
-  animate() { const animation = { cancel: () => animations.delete(animation) }; animations.add(animation); return animation; }, contains: () => true, getContext: () => drawing,
+  animate() { const animation = { paused: false, pause() { this.paused = true; }, play() { this.paused = false; }, cancel: () => animations.delete(animation) }; animations.add(animation); return animation; }, contains: () => true, getContext: () => drawing,
   getBoundingClientRect: () => ({ left: 72, top: 64, width: 1200, height: 760 }),
   remove() { hudBody.splice(hudBody.indexOf(this), 1); }
 });
@@ -500,6 +541,23 @@ hudContext.document.fullscreenElement = { contains: () => false };
 fire('fullscreenchange', {});
 assert.equal(hudAttrs.has('data-m24-cursor-live'), false, 'the native cursor returns when fullscreen covers the replacement');
 hudContext.document.fullscreenElement = null;
+const allPaused = () => [...animations].every(animation => animation.paused);
+hudAttrs.set('data-m24-paused', '');
+syncHud();
+assert.equal(animations.size, startedAnimations, 'pausing keeps the lights in place');
+assert.ok(allPaused(), 'pausing stops every animation');
+assert.deepEqual(hudBody.map(node => node.id), ['m24-hud'], 'pausing returns the native cursor');
+runFrame(0); // Let the frame queued before the pause finish.
+assert.equal(frames.size, 0, 'pausing leaves no frame loop');
+fire('pointermove', { clientX: 310, clientY: 300, target: { closest: () => null } });
+assert.equal(frames.size, 0, 'a paused backdrop ignores the pointer');
+resizeHud();
+assert.ok(allPaused(), 'resizing while paused must not restart motion');
+hudAttrs.delete('data-m24-paused');
+syncHud();
+assert.ok([...animations].every(animation => !animation.paused), 'focus resumes every animation');
+assert.equal(hudBody.length, 2, 'the HUD cursor returns with the focus');
+fire('pointermove', { clientX: 300, clientY: 300, target: { closest: () => null } });
 const motionLayer = hudBody[0].children.find(node => node.children?.length);
 assert.ok(motionLayer, 'moving elements are present while animated');
 hudAttrs.delete('data-m24-hud-motion');

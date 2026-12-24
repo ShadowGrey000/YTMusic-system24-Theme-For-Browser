@@ -2,7 +2,7 @@
   "use strict";
   // HUD style: the illuminated grid backdrop and vector cursor. theme.js owns the
   // preferences; this file only follows the attributes it sets on the root element.
-  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-media"];
+  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-paused", "data-m24-media"];
   const INTERACTIVE = "a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='slider'], tp-yt-paper-tab, yt-icon-button, ytmusic-player-queue-item, ytmusic-two-row-item-renderer, ytmusic-guide-entry-renderer";
   const GRID = 48;
   const FRAME_MS = 1000 / 60;
@@ -40,7 +40,7 @@
 
   const backdrop = (() => {
     let host, frame, topStrip, motionLayer, glow, observer, pageObserver;
-    let left = 0, top = 0, width = 0, height = 0, animated = false;
+    let left = 0, top = 0, width = 0, height = 0, animated = false, paused = false;
     let glowFrame = 0, glowX = -999, glowY = -999, pointerX = 0, pointerY = 0;
 
     function box(g, x, y, w, h) {
@@ -151,6 +151,7 @@
     function animate(node, keyframes, options, next) {
       const animation = node.animate(keyframes, options);
       running.add(animation);
+      if (paused) animation.pause();
       animation.onfinish = () => {
         running.delete(animation);
         next?.();
@@ -233,7 +234,7 @@
     function onPointer(event) {
       pointerX = event.clientX - left;
       pointerY = event.clientY - top;
-      if (glow && !glowFrame) glowFrame = requestAnimationFrame(drawGlow);
+      if (glow && !paused && !glowFrame) glowFrame = requestAnimationFrame(drawGlow);
     }
 
     // Painted for the same reason as the cursor below. Only the last spot is cleared.
@@ -299,7 +300,11 @@
     }
 
     return {
-      sync(enabled, motion, recolor) {
+      sync(enabled, motion, recolor, pause) {
+        if (paused !== pause) {
+          paused = pause;
+          for (const animation of running) paused ? animation.pause() : animation.play();
+        }
         if (!enabled) return unmount();
         const changed = animated !== motion;
         animated = motion;
@@ -540,8 +545,9 @@
     const previous = accent;
     if (enabled) accent = readAccent();
     const motion = root.hasAttribute("data-m24-hud-motion") && !reducedMotion.matches;
-    backdrop.sync(enabled, motion, accent !== previous);
-    cursor.sync(enabled && root.hasAttribute("data-m24-hud-cursor") && finePointer.matches && !reducedMotion.matches, accent !== previous);
+    const paused = root.hasAttribute("data-m24-paused");
+    backdrop.sync(enabled, motion, accent !== previous, paused);
+    cursor.sync(enabled && !paused && root.hasAttribute("data-m24-hud-cursor") && finePointer.matches && !reducedMotion.matches, accent !== previous);
   }
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: WATCHED });

@@ -36,7 +36,7 @@ An illuminated grid, moving light beams, bracketed panels and a cursor with a li
 
 ## Install
 
-1. Download `YTMusic-system24-v2.2.1.zip` from the [latest release](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/releases/latest) and extract it to a folder you will keep. The browser loads the extension from that folder.
+1. Download `YTMusic-system24-v2.2.2.zip` from the [latest release](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/releases/latest) and extract it to a folder you will keep. The browser loads the extension from that folder.
 2. Open `chrome://extensions` or `edge://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder that contains `manifest.json`.
 4. Refresh your YouTube Music tab.
@@ -65,6 +65,7 @@ Click the extension's toolbar icon to adjust settings on the fly (preferences sa
 
 - **Theme style:** **Classic** (default) keeps the flat system24 panels. **HUD** recreates the look of [shadowgrey000.vercel.app](https://shadowgrey000.vercel.app/): an illuminated grid with moving light beams, translucent bracketed panels, badge-style chips, numbered queue tabs, and a vector cursor with a light trail, all in your chosen accent (use **Cyan** for the closest match). Turn off **Animated background** or **HUD cursor** separately if you prefer it calmer.
 - **Save resources:** Freezes the HUD background lights and turns off the HUD cursor, blinking, glow and wide shadows in one switch, keeping the colors and layout. Your individual effect settings return when you turn it off.
+- **Pause when not in focus:** (HUD) Runs the full effects while you are using the tab, and freezes them while it is in the background, minimized or not in focus.
 - **Appearance:** Enable/disable the theme, choose from 5 accents (**Red** default, **Cyan**, **Green**, **Purple**, **Amber**), toggle **Border glow**, and switch **Frame edge legends** on or off.
 - **Media-only view:** Toggle from the popup or the on-page **Media only** button beside the player bar's three-dot menu after selecting a song or video. Hides all surrounding UI (top nav bar, sidebar, queue, and idle overlays) so only the song artwork (in Song mode) or music video (in Video mode) fills the entire viewport against black. Move your cursor onto the window to fade in the floating **Exit media** button (top-right, zoom-proof at any browser zoom level), **Song / Video** switch (top-left), and bottom playback bar; move the cursor away or leave it idle (configurable 1–6s) and the controls disappear again. Press `Escape` or click **Exit media** to return. State is per tab and resets on refresh.
 - **Style & typography sliders:** Panel border thickness (`0–4px`, `0px` hides borders), corner radius (`0–16px`, `0px` sharp square), title text size (`11–18px`), shelf heading size (`14–26px`), glow intensity (`4–28px`), and Media UI auto-hide delay (`1–6s`).
@@ -78,7 +79,7 @@ Album artwork, music videos, and YouTube Music's playback controls remain native
 - [`extension/`](extension/) contains the unpacked browser extension (`manifest.json`, theme stylesheet, content scripts, and settings popup).
 - [`docs/`](docs/) contains redacted previews of the Home view and Player/Queue view in both styles, and the extension settings popup.
 - [`scripts/`](scripts/) contains the local verification and security check script.
-- [`CHANGELOG.md`](CHANGELOG.md) records the version history (`1.0.1` – `2.2.1`).
+- [`CHANGELOG.md`](CHANGELOG.md) records the version history (`1.0.1` – `2.2.2`).
 - [`SECURITY.md`](SECURITY.md) documents the extension's security boundaries and vulnerability reporting process.
 - [`LICENSE`](LICENSE) contains the MIT License.
 
