@@ -37,6 +37,7 @@ legend { padding: 0 6px; color: var(--p24-accent); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 38px; }
 .sub { padding-inline-start: 14px; min-height: 30px; color: #999; }
 .sub:has(:disabled) { display: none; }
+.row:has(input[disabled]) { color: #777; }
 input { accent-color: var(--p24-accent); width: 17px; height: 17px; cursor: pointer; }
 details { margin-top: 10px; border-top: 1px solid #2c2c2c; padding-top: 10px; }
 summary { color: var(--p24-accent); cursor: pointer; user-select: none; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }

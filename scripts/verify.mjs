@@ -126,7 +126,7 @@ for (const accentName of ['red', 'cyan', 'green', 'purple', 'amber']) {
 assert.equal(themeContext.M24.normalize(undefined).style, 'classic', 'the original style stays the default');
 assert.equal(themeContext.M24.normalize({ style: 'hud' }).style, 'hud', 'HUD style supported');
 assert.equal(themeContext.M24.normalize({ style: 'invalid' }).style, 'classic', 'unknown style falls back to classic');
-for (const id of ['enabled', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls)]) {
+for (const id of ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls)]) {
   assert.ok(popupHtml.includes(`id="${id}"`), `popup.html missing control id="${id}"`);
 }
 vm.runInContext(read('theme.js'), themeContext);
@@ -161,6 +161,16 @@ await flush();
 assert.equal(attrs.get('data-m24-style'), 'hud', 'HUD style applies without reload');
 assert.equal(attrs.has('data-m24-hud-motion'), true);
 assert.equal(attrs.has('data-m24-hud-cursor'), false, 'HUD cursor can be turned off separately');
+assert.equal(attrs.has('data-m24-saver'), false, 'saving resources is off by default');
+saved = { enabled: true, style: 'hud', glow: true, saver: true };
+onChange({ saver: {} }, 'local');
+await flush();
+assert.equal(attrs.has('data-m24-saver'), true);
+for (const name of ['data-m24-hud-motion', 'data-m24-hud-cursor', 'data-m24-glow']) assert.equal(attrs.has(name), false, `saving resources turns off ${name}`);
+saved.saver = false;
+onChange({ saver: {} }, 'local');
+await flush();
+for (const name of ['data-m24-hud-motion', 'data-m24-hud-cursor', 'data-m24-glow']) assert.equal(attrs.has(name), true, `${name} returns afterwards`);
 saved = { enabled: true, accent: 'red', queueWidth: 700, bottomGap: 40 };
 onChange({ queueWidth: {}, bottomGap: {} }, 'local');
 await flush();
@@ -202,7 +212,7 @@ assert.equal(raceAttrs.has('data-m24'), false, 'delayed initial read must not ov
 // Popup behavior and error handling checks
 saved = { enabled: false, accent: 'cyan', borderWidth: 3 };
 const popupAttrs = new Map();
-const ids = ['enabled', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'settings', 'status', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls).flatMap(key => [key, key + 'Value'])];
+const ids = ['enabled', 'saver', 'style', 'hudMotion', 'hudCursor', 'accent', 'glow', 'shelfLegends', 'media-view', 'settings', 'status', 'reset', 'reset-all', ...Object.keys(themeContext.M24.controls).flatMap(key => [key, key + 'Value'])];
 const elements = Object.fromEntries(ids.map(id => [id, { disabled: false, addEventListener(type, fn) { this[type] = fn; } }]));
 const popupContext = vm.createContext({
   document: {
@@ -239,6 +249,15 @@ assert.equal(saved.glow, true);
 onChange({ glow: {} }, 'local');
 await flush();
 assert.equal(attrs.has('data-m24-glow'), true);
+elements.hudCursor.checked = true;
+elements.saver.checked = true;
+await elements.saver.change();
+assert.equal(saved.saver, true);
+assert.ok(elements.hudMotion.disabled && elements.hudCursor.disabled && elements.glow.disabled, 'overridden options are unavailable while saving resources');
+assert.ok(saved.glow && saved.hudCursor, 'saving resources keeps the overridden choices');
+elements.saver.checked = false;
+await elements.saver.change();
+assert.ok(!elements.hudMotion.disabled && !elements.hudCursor.disabled && !elements.glow.disabled);
 elements.queueWidth.value = '800';
 await elements.queueWidth.input();
 assert.equal(saved.queueWidth, 800);

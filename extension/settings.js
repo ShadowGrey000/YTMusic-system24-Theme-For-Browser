@@ -20,6 +20,7 @@
   };
   const defaults = {
     enabled: true,
+    saver: false,
     style: "classic",
     accent: "red",
     glow: false,
@@ -32,6 +33,7 @@
     const values = value && typeof value === "object" ? value : {};
     const result = {
       enabled: values.enabled !== false,
+      saver: values.saver === true,
       style: styles.includes(values.style) ? values.style : "classic",
       accent: accents.includes(values.accent) ? values.accent : "red",
       glow: values.glow === true,

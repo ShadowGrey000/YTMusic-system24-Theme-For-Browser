@@ -668,6 +668,12 @@ html[data-m24][data-m24-style="hud"] ytmusic-player-bar #progress-bar {
 html[data-m24][data-m24-style="hud"] ytmusic-player-bar #progress-bar #progressContainer { background: var(--m24-line) !important; }
 html[data-m24][data-m24-style="hud"] ytmusic-player-bar #progress-bar #secondaryProgress { background: #4a4a4a !important; }
 html[data-m24][data-m24-style="hud"] tp-yt-paper-toast { background: var(--m24-panel) !important; }
+/* Save resources: no blinking and no wide blurs. theme.js already withholds the
+   motion, cursor and glow attributes, so the backdrop stays as a still image. */
+html[data-m24][data-m24-style="hud"][data-m24-saver] :is(ytmusic-responsive-header-renderer, ytmusic-detail-header-renderer, ytmusic-immersive-header-renderer) yt-formatted-string.title::after { animation: none; box-shadow: none; }
+html[data-m24][data-m24-style="hud"][data-m24-saver] :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, ytmusic-grid-renderer),
+html[data-m24][data-m24-style="hud"][data-m24-saver] ytmusic-player-page #side-panel { box-shadow: none; }
+html[data-m24][data-m24-style="hud"][data-m24-saver]:not([data-m24-media]) ytmusic-player-page ytmusic-player { box-shadow: 0 0 0 1px var(--m24-line); }
 /* Canvas cursor. hud.js sets cursor-live only while the replacement is visible. */
 html[data-m24][data-m24-style="hud"][data-m24-cursor-live],
 html[data-m24][data-m24-style="hud"][data-m24-cursor-live] * { cursor: none !important; }

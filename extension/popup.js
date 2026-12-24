@@ -1,5 +1,6 @@
 "use strict";
 const enabled = document.getElementById("enabled");
+const saver = document.getElementById("saver");
 const style = document.getElementById("style");
 const hudMotion = document.getElementById("hudMotion");
 const hudCursor = document.getElementById("hudCursor");
@@ -26,7 +27,9 @@ function syncPopupTheme(values) {
     document.documentElement.setAttribute("data-p24-accent", values.accent);
     document.documentElement.setAttribute("data-p24-style", values.style);
   }
-  hudMotion.disabled = hudCursor.disabled = values.style !== "hud";
+  // Saving resources overrides these, but their saved choices are kept for later.
+  hudMotion.disabled = hudCursor.disabled = values.style !== "hud" || values.saver;
+  glow.disabled = values.saver;
 }
 
 function labels() {
@@ -37,6 +40,7 @@ function labels() {
 
 function render(values) {
   enabled.checked = values.enabled !== false;
+  saver.checked = values.saver;
   style.value = values.style;
   hudMotion.checked = values.hudMotion !== false;
   hudCursor.checked = values.hudCursor !== false;
@@ -64,6 +68,7 @@ function save() {
   labels();
   const values = M24.normalize({
     enabled: enabled.checked,
+    saver: saver.checked,
     style: style.value,
     hudMotion: hudMotion.checked,
     hudCursor: hudCursor.checked,
@@ -86,6 +91,7 @@ function save() {
 }
 
 enabled.addEventListener("change", save);
+saver.addEventListener("change", save);
 style.addEventListener("change", save);
 hudMotion.addEventListener("change", save);
 hudCursor.addEventListener("change", save);

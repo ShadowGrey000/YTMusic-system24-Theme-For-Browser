@@ -4,11 +4,13 @@
     const settings = M24.normalize(values);
     const root = document.documentElement;
     root.toggleAttribute("data-m24", settings.enabled !== false);
-    root.toggleAttribute("data-m24-glow", settings.glow);
+    // Saving resources overrides the costly effects without changing their saved values.
+    root.toggleAttribute("data-m24-saver", settings.saver);
+    root.toggleAttribute("data-m24-glow", settings.glow && !settings.saver);
     root.toggleAttribute("data-m24-legends", settings.shelfLegends);
     root.setAttribute("data-m24-view", location.pathname.startsWith("/library") ? "library" : "other");
-    root.toggleAttribute("data-m24-hud-motion", settings.hudMotion);
-    root.toggleAttribute("data-m24-hud-cursor", settings.hudCursor);
+    root.toggleAttribute("data-m24-hud-motion", settings.hudMotion && !settings.saver);
+    root.toggleAttribute("data-m24-hud-cursor", settings.hudCursor && !settings.saver);
     root.setAttribute("data-m24-style", settings.style);
     root.setAttribute("data-m24-accent", settings.accent);
     for (const [key, spec] of Object.entries(M24.controls)) {

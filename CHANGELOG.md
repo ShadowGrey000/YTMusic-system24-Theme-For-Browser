@@ -2,6 +2,11 @@
 
 All notable changes to **YT Music // system24** are documented in this file.
 
+## 2.2.1
+
+- Added a **Save resources** switch to the popup, off by default. It freezes the HUD backdrop (light beams, particles, drifting accent light and pointer glow), replaces the HUD cursor with the normal one, stops the blinking title cursor, and removes **Border glow** and the wide panel shadows. The colors, layout and still grid stay.
+- Turning it off restores your previous **Animated background**, **HUD cursor** and **Border glow** choices.
+
 ## 1.6.0
 
 - Added a **Theme style** option with **Classic** (the unchanged default) and **HUD**, matching [shadowgrey000.vercel.app](https://shadowgrey000.vercel.app/): an illuminated grid backdrop with instrument rails, moving light beams, particles and drifting accent light, translucent bracketed panels, `[BADGE]` filter chips, numbered queue tabs, a block cursor after page titles, and a canvas-drawn cursor with a light trail. It follows the selected accent.
