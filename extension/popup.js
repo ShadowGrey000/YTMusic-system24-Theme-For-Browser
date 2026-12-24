@@ -1,5 +1,8 @@
 "use strict";
 const enabled = document.getElementById("enabled");
+const style = document.getElementById("style");
+const hudMotion = document.getElementById("hudMotion");
+const hudCursor = document.getElementById("hudCursor");
 const accent = document.getElementById("accent");
 const glow = document.getElementById("glow");
 const shelfLegends = document.getElementById("shelfLegends");
@@ -18,10 +21,12 @@ function formatValue(key, value) {
   return value + "px";
 }
 
-function syncAccentTheme(value) {
+function syncPopupTheme(values) {
   if (document.documentElement?.setAttribute) {
-    document.documentElement.setAttribute("data-p24-accent", value);
+    document.documentElement.setAttribute("data-p24-accent", values.accent);
+    document.documentElement.setAttribute("data-p24-style", values.style);
   }
+  hudMotion.disabled = hudCursor.disabled = values.style !== "hud";
 }
 
 function labels() {
@@ -32,11 +37,14 @@ function labels() {
 
 function render(values) {
   enabled.checked = values.enabled !== false;
+  style.value = values.style;
+  hudMotion.checked = values.hudMotion !== false;
+  hudCursor.checked = values.hudCursor !== false;
   accent.value = values.accent;
   glow.checked = values.glow;
   shelfLegends.checked = values.shelfLegends !== false;
   for (const [key, input] of Object.entries(sliders)) input.value = values[key];
-  syncAccentTheme(values.accent);
+  syncPopupTheme(values);
   labels();
 }
 
@@ -56,12 +64,15 @@ function save() {
   labels();
   const values = M24.normalize({
     enabled: enabled.checked,
+    style: style.value,
+    hudMotion: hudMotion.checked,
+    hudCursor: hudCursor.checked,
     accent: accent.value,
     glow: glow.checked,
     shelfLegends: shelfLegends.checked,
     ...Object.fromEntries(Object.entries(sliders).map(([key, input]) => [key, input.value]))
   });
-  syncAccentTheme(values.accent);
+  syncPopupTheme(values);
   // Serialize rapid slider updates so an older save cannot overwrite a new one.
   pending = pending.then(async () => {
     try {
@@ -75,6 +86,9 @@ function save() {
 }
 
 enabled.addEventListener("change", save);
+style.addEventListener("change", save);
+hudMotion.addEventListener("change", save);
+hudCursor.addEventListener("change", save);
 accent.addEventListener("change", save);
 glow.addEventListener("change", save);
 shelfLegends.addEventListener("change", save);

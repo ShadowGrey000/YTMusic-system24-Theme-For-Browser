@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const accents = ["red", "cyan", "green", "purple", "amber"];
+  const styles = ["classic", "hud"];
   const controls = {
     borderWidth: { min: 0, max: 4, value: 2, unit: "px", css: "--m24-border-width", group: "style" },
     radius: { min: 0, max: 16, value: 0, unit: "px", css: "--m24-radius", group: "style" },
@@ -19,18 +20,24 @@
   };
   const defaults = {
     enabled: true,
+    style: "classic",
     accent: "red",
     glow: false,
     shelfLegends: true,
+    hudMotion: true,
+    hudCursor: true,
     ...Object.fromEntries(Object.entries(controls).map(([key, spec]) => [key, spec.value]))
   };
   function normalize(value) {
     const values = value && typeof value === "object" ? value : {};
     const result = {
       enabled: values.enabled !== false,
+      style: styles.includes(values.style) ? values.style : "classic",
       accent: accents.includes(values.accent) ? values.accent : "red",
       glow: values.glow === true,
-      shelfLegends: values.shelfLegends !== false
+      shelfLegends: values.shelfLegends !== false,
+      hudMotion: values.hudMotion !== false,
+      hudCursor: values.hudCursor !== false
     };
     for (const [key, spec] of Object.entries(controls)) {
       const number = Number(values[key] ?? spec.value);
@@ -38,5 +45,5 @@
     }
     return result;
   }
-  globalThis.M24 = { accents, controls, defaults, normalize };
+  globalThis.M24 = { accents, styles, controls, defaults, normalize };
 })();

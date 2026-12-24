@@ -2,6 +2,12 @@
 
 All notable changes to **YT Music // system24** are documented in this file.
 
+## 1.6.0
+
+- Added a **Theme style** option with **Classic** (the unchanged default) and **HUD**, matching [shadowgrey000.vercel.app](https://shadowgrey000.vercel.app/): an illuminated grid backdrop with instrument rails, moving light beams, particles and drifting accent light, translucent bracketed panels, `[BADGE]` filter chips, numbered queue tabs, a block cursor after page titles, and a canvas-drawn cursor with a light trail. It follows the selected accent.
+- Added **Animated background** and **HUD cursor** toggles for the HUD style. Both also switch off when the system asks for reduced motion, and the backdrop and cursor are removed entirely in Media-only view.
+- The backdrop is drawn locally and animated by the compositor to keep the page responsive. The extension still bundles no images, makes no network requests, and needs no extra permissions.
+
 ## 1.5.0
 
 - Upgraded **Media-only view** to remove all surrounding UI (top navigation bar, sidebar, queue, and idle player overlays) so only the song thumbnail (Song mode) or music video (Video mode) fills the full `100vw × 100dvh` viewport against black.

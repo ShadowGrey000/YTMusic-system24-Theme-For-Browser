@@ -12,6 +12,20 @@
 :root[data-p24-accent="green"] { --p24-accent: #50c878; --p24-accent-bg: #183123; --p24-accent-border: #2c5b3f; }
 :root[data-p24-accent="purple"] { --p24-accent: #b388ff; --p24-accent-bg: #281f38; --p24-accent-border: #4e3b6e; }
 :root[data-p24-accent="amber"] { --p24-accent: #ffab40; --p24-accent-bg: #362614; --p24-accent-border: #664823; }
+/* HUD style: grid backdrop and bracketed panel, matching the page. */
+:root[data-p24-style="hud"] body {
+  background:
+    linear-gradient(#ffffff0a 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(circle at 20% 0, color-mix(in srgb, var(--p24-accent) 16%, transparent), transparent 60%),
+    #0c0c0c;
+}
+/* Painted as backgrounds because a fieldset's frame starts behind its legend. */
+:root[data-p24-style="hud"] fieldset {
+  --bracket: linear-gradient(var(--p24-accent), var(--p24-accent)) no-repeat;
+  border-color: #323232;
+  background: var(--bracket) 0 0 / 12px 2px, var(--bracket) 0 0 / 2px 12px, var(--bracket) 100% 100% / 12px 2px, var(--bracket) 100% 100% / 2px 12px, #0c0c0cd6;
+}
 * { box-sizing: border-box; }
 body { width: 360px; max-height: 580px; overflow-y: auto; margin: 0; padding: 18px; }
 header { display: flex; gap: 12px; align-items: center; padding-bottom: 16px; }
@@ -21,6 +35,8 @@ p { color: #999; font-size: 11px; margin: 0; }
 fieldset { margin: 0; padding: 6px 14px 14px; border: 1px solid #414141; }
 legend { padding: 0 6px; color: var(--p24-accent); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 38px; }
+.sub { padding-inline-start: 14px; min-height: 30px; color: #999; }
+.sub:has(:disabled) { display: none; }
 input { accent-color: var(--p24-accent); width: 17px; height: 17px; cursor: pointer; }
 details { margin-top: 10px; border-top: 1px solid #2c2c2c; padding-top: 10px; }
 summary { color: var(--p24-accent); cursor: pointer; user-select: none; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
