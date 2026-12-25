@@ -8,6 +8,7 @@ const hudPause = document.getElementById("hudPause");
 const accent = document.getElementById("accent");
 const glow = document.getElementById("glow");
 const shelfLegends = document.getElementById("shelfLegends");
+const mediaFill = document.getElementById("mediaFill");
 const settings = document.getElementById("settings");
 const status = document.getElementById("status");
 const reset = document.getElementById("reset");
@@ -49,6 +50,7 @@ function render(values) {
   accent.value = values.accent;
   glow.checked = values.glow;
   shelfLegends.checked = values.shelfLegends !== false;
+  mediaFill.checked = values.mediaFill;
   for (const [key, input] of Object.entries(sliders)) input.value = values[key];
   syncPopupTheme(values);
   labels();
@@ -78,6 +80,7 @@ function save() {
     accent: accent.value,
     glow: glow.checked,
     shelfLegends: shelfLegends.checked,
+    mediaFill: mediaFill.checked,
     ...Object.fromEntries(Object.entries(sliders).map(([key, input]) => [key, input.value]))
   });
   syncPopupTheme(values);
@@ -102,6 +105,7 @@ hudPause.addEventListener("change", save);
 accent.addEventListener("change", save);
 glow.addEventListener("change", save);
 shelfLegends.addEventListener("change", save);
+mediaFill.addEventListener("change", save);
 document.getElementById("media-view").addEventListener("click", async () => {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

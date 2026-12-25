@@ -28,6 +28,7 @@
     hudMotion: true,
     hudCursor: true,
     hudPause: false,
+    mediaFill: false,
     ...Object.fromEntries(Object.entries(controls).map(([key, spec]) => [key, spec.value]))
   };
   function normalize(value) {
@@ -41,7 +42,8 @@
       shelfLegends: values.shelfLegends !== false,
       hudMotion: values.hudMotion !== false,
       hudCursor: values.hudCursor !== false,
-      hudPause: values.hudPause === true
+      hudPause: values.hudPause === true,
+      mediaFill: values.mediaFill === true
     };
     for (const [key, spec] of Object.entries(controls)) {
       const number = Number(values[key] ?? spec.value);

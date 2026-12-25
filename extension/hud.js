@@ -2,8 +2,8 @@
   "use strict";
   // HUD style: the illuminated grid backdrop and vector cursor. theme.js owns the
   // preferences; this file only follows the attributes it sets on the root element.
-  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-paused", "data-m24-media"];
-  const INTERACTIVE = "a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='slider'], tp-yt-paper-tab, yt-icon-button, ytmusic-player-queue-item, ytmusic-two-row-item-renderer, ytmusic-guide-entry-renderer";
+  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-paused", "data-m24-media", "data-m24-media-fill"];
+  const INTERACTIVE = "a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='slider'], tp-yt-paper-tab, yt-icon-button, ytmusic-player-queue-item, ytmusic-two-row-item-renderer, ytmusic-guide-entry-renderer, ytmusic-av-toggle .song-button, ytmusic-av-toggle .video-button";
   const GRID = 48;
   const FRAME_MS = 1000 / 60;
   const root = document.documentElement;
@@ -28,6 +28,38 @@
     return context;
   }
 
+  // An offscreen canvas sends its frames straight to the GPU process. Drawing on a
+  // normal one makes the browser rebuild this large page's layers on every frame.
+  const direct = canvas => canvas.transferControlToOffscreen();
+
+  // Every painted frame makes the browser update this large page too. Keeping a
+  // short gap skips every other frame on fast displays and none at 60 Hz.
+  function pacer(paint) {
+    const GAP = 9;
+    let timer = 0, frame = 0, painted = -GAP;
+    function queue() {
+      timer = 0;
+      frame = requestAnimationFrame(now => {
+        frame = 0;
+        painted = performance.now();
+        paint(now);
+      });
+    }
+    return {
+      request() {
+        if (timer || frame) return;
+        const wait = painted + GAP - performance.now();
+        if (wait > 0) timer = setTimeout(queue, wait);
+        else queue();
+      },
+      cancel() {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        timer = frame = 0;
+      }
+    };
+  }
+
   // Assigning to fillStyle normalizes any CSS color, so edited accents work too.
   function readAccent() {
     const context = document.createElement("canvas").getContext("2d");
@@ -39,9 +71,11 @@
   const rgba = alpha => `rgba(${accent}, ${alpha})`;
 
   const backdrop = (() => {
-    let host, frame, topStrip, motionLayer, glow, observer, pageObserver;
-    let left = 0, top = 0, width = 0, height = 0, animated = false, paused = false;
-    let glowFrame = 0, glowX = -999, glowY = -999, pointerX = 0, pointerY = 0;
+    let host, frame, topStrip, orbs, motionLayer, glow, observer, pageObserver;
+    let left = 0, top = 0, width = 0, height = 0, animated = false;
+    let paused = false, scrolling = false, held = false, scrollTimer = 0;
+    const glowPacer = pacer(drawGlow);
+    let glowX = -999, glowY = -999, pointerX = 0, pointerY = 0;
 
     function box(g, x, y, w, h) {
       g.fillStyle = "#121212";
@@ -151,7 +185,7 @@
     function animate(node, keyframes, options, next) {
       const animation = node.animate(keyframes, options);
       running.add(animation);
-      if (paused) animation.pause();
+      if (held) animation.pause();
       animation.onfinish = () => {
         running.delete(animation);
         next?.();
@@ -159,17 +193,35 @@
       };
     }
 
+    function updateHold() {
+      if (held === (paused || scrolling)) return;
+      held = !held;
+      for (const animation of running) held ? animation.pause() : animation.play();
+    }
+
+    // Moving lights make each page update slower, which shows as stutter while
+    // scrolling. Hold them where they are until the scrolling stops.
+    function onScroll() {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        scrolling = false;
+        updateHold();
+      }, 160);
+      scrolling = true;
+      updateHold();
+    }
+
     function clearMotion() {
       for (const animation of running) animation.cancel();
       running.clear();
       motionLayer.replaceChildren();
-      cancelAnimationFrame(glowFrame);
-      glowFrame = 0;
+      glowPacer.cancel();
       glow = undefined;
     }
 
-    // Beams and particles are moved by the compositor. A frame loop would make the
-    // browser update this very large page 60 times a second just to draw a few lines.
+    // Beams and particles are moved by the compositor, so an idle page stays idle.
+    // Whenever the page does update, the browser also revisits every animated
+    // element, so keep their number small.
     function launchBeam(beam, midway) {
       const horizontal = Math.random() > 0.45;
       const forward = Math.random() > 0.5;
@@ -191,7 +243,7 @@
     // Particles share two drifting sheets: animating each one separately costs a
     // style update per particle on every frame. A sheet repeats itself after one
     // backdrop height, so its loop has no visible seam.
-    function launchParticles(sheet, count, speed, twinkle) {
+    function launchParticles(sheet, count, speed) {
       sheet.style.width = `${width}px`;
       sheet.style.height = `${height * 2}px`;
       const g = fit(sheet, width, height * 2, 1);
@@ -204,20 +256,26 @@
         g.fillRect(x, y + height, size, size);
       }
       animate(sheet, { transform: ["translateY(0)", `translateY(${-height}px)`] }, { duration: height / speed * 1000, iterations: Infinity });
-      if (twinkle) animate(sheet, { opacity: [0.35, 0.9] }, { duration: 2600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
     }
 
     function populate() {
       clearMotion();
       if (!animated || !width || !height) return;
-      const beams = Array.from({ length: 7 }, () => element("div", "", "m24-hud-beam"));
+      const beams = Array.from({ length: 4 }, () => element("div", "", "m24-hud-beam"));
       const particles = [element("canvas", "", "m24-hud-particles"), element("canvas", "", "m24-hud-particles")];
       const glowCanvas = element("canvas", "", "m24-hud-glow");
-      glow = fit(glowCanvas, width, height, 1);
+      // The light is a soft blur, so a quarter of the resolution looks the same.
+      glow = fit(direct(glowCanvas), width, height, 0.25);
       motionLayer.append(glowCanvas, ...beams, ...particles);
+      // The offset keeps the lights from jumping back when the window is resized.
+      animate(orbs, [
+        { transform: "translate(-6%, -4%)", easing: "ease-in-out" },
+        { transform: "translate(5%, 1%) scale(1.08)", easing: "ease-in-out" },
+        { transform: "translate(-1%, 7%) scale(0.97)" }
+      ], { duration: 19000, delay: -performance.now(), iterations: Infinity, direction: "alternate" });
       for (const beam of beams) launchBeam(beam, true);
-      launchParticles(particles[0], 20, 13, false);
-      launchParticles(particles[1], 16, 24, true);
+      launchParticles(particles[0], 20, 13);
+      launchParticles(particles[1], 16, 24);
     }
 
     function resize() {
@@ -234,12 +292,11 @@
     function onPointer(event) {
       pointerX = event.clientX - left;
       pointerY = event.clientY - top;
-      if (glow && !paused && !glowFrame) glowFrame = requestAnimationFrame(drawGlow);
+      if (glow && !paused) glowPacer.request();
     }
 
-    // Painted for the same reason as the cursor below. Only the last spot is cleared.
+    // Only the last spot is cleared.
     function drawGlow() {
-      glowFrame = 0;
       glow.clearRect(glowX - 241, glowY - 241, 482, 482);
       glowX = pointerX;
       glowY = pointerY;
@@ -278,14 +335,16 @@
       host = element("div", "m24-hud");
       frame = element("canvas");
       topStrip = element("canvas", "", "m24-hud-top");
+      orbs = element("div", "", "m24-hud-orbs");
       motionLayer = element("div");
-      host.append(frame, topStrip, ...[1, 2, 3].map(n => element("div", "", `m24-hud-orb m24-hud-orb-${n}`)), motionLayer, element("div", "", "m24-hud-scrim"));
+      host.append(frame, topStrip, orbs, motionLayer, element("div", "", "m24-hud-scrim"));
       document.body.append(host);
       watchPage();
       // The stylesheet sizes the host around the guide and player bar.
       observer = new ResizeObserver(resize);
       observer.observe(host);
       window.addEventListener("pointermove", onPointer, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     }
 
     function unmount() {
@@ -293,18 +352,20 @@
       observer.disconnect();
       pageObserver.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      clearTimeout(scrollTimer);
+      scrolling = false;
+      updateHold();
       clearMotion();
       host.remove();
-      host = frame = topStrip = motionLayer = observer = pageObserver = undefined;
+      host = frame = topStrip = orbs = motionLayer = observer = pageObserver = undefined;
       width = height = 0;
     }
 
     return {
       sync(enabled, motion, recolor, pause) {
-        if (paused !== pause) {
-          paused = pause;
-          for (const animation of running) paused ? animation.pause() : animation.play();
-        }
+        paused = pause;
+        updateHold();
         if (!enabled) return unmount();
         const changed = animated !== motion;
         animated = motion;
@@ -315,17 +376,19 @@
     };
   })();
 
-  // Everything that follows the pointer is painted on a canvas. Moving an element
-  // instead makes the browser rebuild this page's whole layer tree on every frame.
+  // The arrow is a native cursor image, so it never lags behind a busy page. Only
+  // the effects around it are painted.
   const cursor = (() => {
     const MAX_TRAIL = 26;
-    const SPRITE = 48;
-    const INSET = 10;
+    // Browsers drop cursor images over 32px near the window edges.
+    const SPRITE = 32;
+    const INSET = 2;
     const OUTLINE = [[2, 2], [2, 24], [8.5, 18.2], [13, 26], [16.4, 24.2], [11.9, 16.5], [21, 16.5]];
     const SHINE = [[4.5, 6.2], [4.5, 18.4], [8.4, 14.8], [15.2, 14.8]];
-    let canvas, context, sprite;
-    let raf = 0, last = 0, visible = false, hovering = false, pressed = false;
-    let x = 0, y = 0, lagX = 0, lagY = 0, scale = 1, focus = 0;
+    let canvas, surface, context, image, paused = false;
+    const effects = pacer(render);
+    let running = false, last = 0, visible = false, hovering = false;
+    let x = 0, y = 0, lagX = 0, lagY = 0, focus = 0;
     let trail = [], sparks = [], ripples = [];
 
     function trace(g, points) {
@@ -334,17 +397,18 @@
       g.closePath();
     }
 
-    // The glowing arrow is painted once per accent and then only copied.
-    function paintSprite() {
-      sprite = document.createElement("canvas");
-      sprite.width = sprite.height = SPRITE * 2;
+    function paintArrow(ratio) {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = SPRITE * ratio;
       const g = sprite.getContext("2d");
-      g.setTransform(2, 0, 0, 2, INSET * 2, INSET * 2);
+      // 26px arrow in a 28-unit drawing.
+      const scale = ratio * 26 / 28;
+      g.setTransform(scale, 0, 0, scale, INSET * ratio, INSET * ratio);
       g.lineWidth = 1.8;
       g.strokeStyle = rgba(1);
       g.fillStyle = "#0c0c0c";
       g.shadowColor = rgba(0.75);
-      g.shadowBlur = 12;
+      g.shadowBlur = 4 * ratio;
       trace(g, OUTLINE);
       g.fill();
       g.stroke();
@@ -352,41 +416,48 @@
       g.fillStyle = rgba(0.26);
       trace(g, SHINE);
       g.fill();
+      return `url("${sprite.toDataURL()}") ${ratio}x`;
+    }
+
+    function paintImage() {
+      const tip = Math.round(INSET + 2 * 26 / 28);
+      image = `image-set(${paintArrow(1)}, ${paintArrow(2)}) ${tip} ${tip}, auto`;
+      root.style.setProperty("--m24-cursor", image);
     }
 
     function resize() {
-      context = fit(canvas, window.innerWidth, window.innerHeight);
+      context = fit(surface, window.innerWidth, window.innerHeight);
       if (visible) wake();
     }
 
-    // Switching the native cursor restyles the whole page, so it happens once, on
-    // the first move, and is undone only when the replacement cannot be shown.
-    function setNative(shown) {
-      if (root.hasAttribute("data-m24-cursor-live") === shown) root.toggleAttribute("data-m24-cursor-live", !shown);
+    // Switching the cursor image restyles the whole page, so it follows only the
+    // settings and fullscreen, never the pointer.
+    function setLive(live) {
+      if (root.hasAttribute("data-m24-cursor-live") !== live) root.toggleAttribute("data-m24-cursor-live", live);
     }
 
-    // Outside the page, over embedded frames and while dragging, the browser
-    // already shows its own cursor; only the painted one has to disappear.
     function hide() {
       if (!visible) return;
-      visible = hovering = pressed = false;
+      visible = hovering = false;
       wake();
     }
 
     function onFullscreen() {
       const fullscreen = document.fullscreenElement;
-      if (!fullscreen || fullscreen.contains(canvas)) return;
-      hide();
-      setNative(true);
+      const covered = Boolean(fullscreen && !fullscreen.contains(canvas));
+      if (covered) hide();
+      setLive(!covered);
     }
 
     function wake() {
-      if (raf) return;
+      if (running || paused) return;
+      running = true;
       last = performance.now();
-      raf = requestAnimationFrame(render);
+      effects.request();
     }
 
     function onMove(event) {
+      if (paused) return;
       const fullscreen = document.fullscreenElement;
       if (event.pointerType === "touch" || event.target?.tagName === "IFRAME" || (fullscreen && !fullscreen.contains(canvas))) return hide();
       const travelled = visible ? Math.hypot(event.clientX - x, event.clientY - y) : 0;
@@ -397,7 +468,6 @@
         lagY = y;
         trail = [];
         visible = true;
-        setNative(false);
       }
       trail.push({ x: x + 2, y: y + 2, life: 1 });
       if (trail.length > MAX_TRAIL) trail.shift();
@@ -415,18 +485,14 @@
     }
 
     function onOver(event) {
-      hovering = Boolean(event.target?.closest?.(INTERACTIVE));
+      const over = Boolean(event.target?.closest?.(INTERACTIVE));
+      if (over === hovering) return;
+      hovering = over;
       wake();
     }
 
     function onDown() {
-      pressed = true;
       if (visible) ripples.push({ x: x + 2, y: y + 2, radius: 4, life: 1 });
-      wake();
-    }
-
-    function onUp() {
-      pressed = false;
       wake();
     }
 
@@ -450,11 +516,9 @@
       last = now;
       context.clearRect(0, 0, window.innerWidth, window.innerHeight);
       const ease = 1 - Math.pow(0.78, step);
-      const targetScale = pressed ? 0.88 : hovering ? 1.14 : 1;
       const targetFocus = visible && hovering ? 1 : 0;
       lagX += (x - lagX) * ease;
       lagY += (y - lagY) * ease;
-      scale += (targetScale - scale) * ease;
       focus += (targetFocus - focus) * ease;
 
       for (const point of trail) point.life -= 0.055 * step;
@@ -483,24 +547,18 @@
       }
       ripples = ripples.filter(ripple => ripple.life > 0);
       if (focus > 0.01) square(lagX + 2, lagY + 2, 11 + focus * 4, focus * 0.9, 1);
-      if (visible) {
-        // 26px arrow in a 28-unit drawing, scaled around its tip.
-        const size = SPRITE * scale * 26 / 28;
-        const tip = (INSET + 2) * scale * 26 / 28;
-        context.drawImage(sprite, x + 2 - tip, y + 2 - tip, size, size);
-      }
 
       // Stop once everything has settled, so an idle pointer costs nothing.
-      const settled = Math.abs(x - lagX) < 0.1 && Math.abs(y - lagY) < 0.1 && Math.abs(targetScale - scale) < 0.005 && Math.abs(targetFocus - focus) < 0.01;
+      const settled = Math.abs(x - lagX) < 0.1 && Math.abs(y - lagY) < 0.1 && Math.abs(targetFocus - focus) < 0.01;
       const idle = settled && !trail.length && !sparks.length && !ripples.length;
-      raf = idle ? 0 : requestAnimationFrame(render);
+      running = !idle;
+      if (running) effects.request();
     }
 
     const listeners = [
       [window, "pointermove", onMove],
       [window, "pointerover", onOver],
       [window, "pointerdown", onDown],
-      [window, "pointerup", onUp],
       [window, "pointercancel", hide],
       [window, "dragstart", hide],
       [window, "resize", resize],
@@ -510,30 +568,39 @@
 
     function mount() {
       canvas = element("canvas", "m24-cursor");
+      surface = direct(canvas);
       document.body.append(canvas);
       resize();
       for (const [target, type, handler] of listeners) target.addEventListener(type, handler, { passive: true });
+      onFullscreen();
+    }
+
+    function clear() {
+      effects.cancel();
+      running = visible = hovering = false;
+      focus = 0;
+      trail = [];
+      sparks = [];
+      ripples = [];
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
 
     function unmount() {
       if (!canvas) return;
       for (const [target, type, handler] of listeners) target.removeEventListener(type, handler);
-      hide();
-      setNative(true);
-      cancelAnimationFrame(raf);
-      raf = 0;
+      clear();
+      setLive(false);
       canvas.remove();
-      canvas = context = sprite = undefined;
-      trail = [];
-      sparks = [];
-      ripples = [];
+      canvas = surface = context = undefined;
     }
 
     return {
-      sync(enabled, recolor) {
+      sync(enabled, recolor, pause) {
+        paused = pause;
         if (!enabled) return unmount();
-        if (!sprite || recolor) paintSprite();
+        if (!image || recolor) paintImage();
         if (!canvas) mount();
+        else if (paused) clear();
         else if (recolor) wake();
       }
     };
@@ -541,13 +608,14 @@
 
   function sync() {
     if (!document.body) return;
-    const enabled = root.hasAttribute("data-m24") && root.getAttribute("data-m24-style") === "hud" && !root.hasAttribute("data-m24-media");
+    const enabled = root.hasAttribute("data-m24") && root.getAttribute("data-m24-style") === "hud";
+    const mediaFilled = root.hasAttribute("data-m24-media") && root.hasAttribute("data-m24-media-fill");
     const previous = accent;
     if (enabled) accent = readAccent();
     const motion = root.hasAttribute("data-m24-hud-motion") && !reducedMotion.matches;
     const paused = root.hasAttribute("data-m24-paused");
-    backdrop.sync(enabled, motion, accent !== previous, paused);
-    cursor.sync(enabled && !paused && root.hasAttribute("data-m24-hud-cursor") && finePointer.matches && !reducedMotion.matches, accent !== previous);
+    backdrop.sync(enabled && !mediaFilled, motion, accent !== previous, paused);
+    cursor.sync(enabled && root.hasAttribute("data-m24-hud-cursor") && finePointer.matches && !reducedMotion.matches, accent !== previous, paused);
   }
 
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: WATCHED });

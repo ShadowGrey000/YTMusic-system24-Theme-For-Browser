@@ -22,6 +22,7 @@
     root.toggleAttribute("data-m24-saver", settings.saver);
     root.toggleAttribute("data-m24-glow", settings.glow && !settings.saver);
     root.toggleAttribute("data-m24-legends", settings.shelfLegends);
+    root.toggleAttribute("data-m24-media-fill", settings.mediaFill);
     root.setAttribute("data-m24-view", location.pathname.startsWith("/library") ? "library" : "other");
     root.toggleAttribute("data-m24-hud-motion", settings.hudMotion && !settings.saver);
     root.toggleAttribute("data-m24-hud-cursor", settings.hudCursor && !settings.saver);

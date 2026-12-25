@@ -2,6 +2,14 @@
 
 All notable changes to **YT Music // system24** are documented in this file.
 
+## 2.2.3
+
+- Fixed the freeze on the first mouse movement with the HUD cursor, which also happened each time **Pause when not in focus** paused or resumed. The arrow is now a native cursor image, so it no longer lags when the page is busy. It no longer changes size on hover and click; the trail, sparks, ripples and hover frame are unchanged.
+- The background lights hold still while you scroll and continue from the same spot afterwards.
+- Made the HUD background lighter: 7 animations instead of 13, with the three accent lights sharing one layer. The cursor trail and pointer light skip every other frame on fast displays.
+- Fixed **Media-only view** to follow the active theme: it now uses the theme background in **Classic**, keeps the full-viewport illuminated grid, instrument rails, animations and vector cursor active in **HUD**, and styles the floating **Exit media** button, **Song / Video** switch, and hover player bar to match the chosen style, accent, corner radius, text size, border glow, and **Save resources** settings.
+- Added a **Fill window in media view** option (in the popup and via the floating **Fill window** / **Fit window** button next to **Exit media**) that removes outer padding and scales the video or album thumbnail (`object-fit: cover`) to fill the entire window edge to edge. While active in **HUD**, the hidden backdrop animations pause to save resources while the HUD cursor and themed hover controls stay active.
+
 ## 2.2.2
 
 - Added a **Pause when not in focus** switch for the HUD style, off by default. While the YouTube Music tab is in the background, minimized or not in focus, the background lights freeze in place and the HUD cursor is removed; everything resumes from the same spot when you return. Opening the extension popup does not pause the page.
